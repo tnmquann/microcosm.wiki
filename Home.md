@@ -7,7 +7,7 @@
 ## Key Features
 
 - **Read-based Taxonomic Classification**  
-  Assigns taxonomy to each sequencing read using a choice of classifiers (e.g., Kraken2, MetaPhlAn).  
+  Assigns taxonomy to each sequencing read using a choice of classifiers (e.g., sourmash + yacht, sylpha).  
   - Fast, scalable processing of large datasets  
   - Customizable reference databases  
   - Detailed per-sample and aggregated reports  
