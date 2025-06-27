@@ -1,5 +1,5 @@
 # Table of contents 
-* [Workflow diagram](#Workflow diagram)
+* [Workflow diagram](#Workflow)
 * [Description](#Description)
 
 ## Workflow diagram <a name="Workflow diagram"></a>
