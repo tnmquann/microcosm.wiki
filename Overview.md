@@ -1,12 +1,10 @@
-## Overview
-
-### Table of Contents
+## Table of Contents
 - [Workflow Diagram](#workflow-diagram)  
 - [Pipeline Description](#pipeline-description)
 
 ---
 
-### Workflow Diagram <a name="workflow-diagram"></a>
+## Workflow Diagram <a name="workflow-diagram"></a>
 
 <p align="center">
   <img src="https://github.com/tnmquann/profiler_sourmash/blob/main/docs/images/metaflow_metromap_light.png" width="70%" alt="metaflow workflow diagram"/>
@@ -14,7 +12,7 @@
 
 ---
 
-### Pipeline Description <a name="pipeline-description"></a>
+## Pipeline Description <a name="pipeline-description"></a>
 
 The **metaflow** pipeline performs end-to-end metagenomic analysis of Illumina short‐read data in eight major stages:
 
