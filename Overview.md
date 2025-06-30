@@ -60,12 +60,12 @@ The **metaflow** pipeline performs end-to-end metagenomic analysis of Illumina s
    - Gene screening using [`BLASTN`](https://blast.ncbi.nlm.nih.gov/Blast.cgi)  
    - Plasmid detection via [`PlasmidFinder`](https://cge.food.dtu.dk/services/PlasmidFinder/)
 
-   **7b. Salmonella**  
+   **7b. _Salmonella_ spp.**  
    - In silico serotyping with [`SeqSero2`](https://github.com/denglab/SeqSero2)  
    - Antigen & cgMLST allele calling via [`SISTR`](https://github.com/phac-nml/sistr_cmd)  
    - *S. Typhi* lineage & AMR genotyping using [`genotyphi`](https://github.com/typhoidgenomics/genotyphi)
 
-   **7c. Klebsiella**  
+   **7c. _Klebsiella_ spp.**  
    - Pathogenicity & resistance profiling of KpSC with [`Kleborate`](https://github.com/klebgenomics/Kleborate)
 
 8. **Antimicrobial Resistance Profiling**  
