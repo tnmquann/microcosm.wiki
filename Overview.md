@@ -19,7 +19,7 @@ The **metaflow** pipeline performs end-to-end metagenomic analysis of Illumina s
 1. **Read Decontamination & Quality Control**  
    - Pre-QC assessment with [`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)  
    - Adapter and quality trimming via [`fastp`](https://github.com/OpenGene/fastp)  
-   - Host‐read removal using [`hostile` (Kraken2)](https://github.com/DerrickWood/kraken2) and [`BWA-MEM2`](https://github.com/BenLangmead/bowtie2)  
+   - Host‐read removal using [`hostile`](https://github.com/bede/hostile) and [`BWA-MEM2`](https://github.com/BenLangmead/bowtie2)  
    - Depth normalization with [`BBNorm`](https://sourceforge.net/projects/bbmap/)
 
 2. **Read-Based Taxonomic Classification**  
