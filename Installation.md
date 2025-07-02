@@ -116,7 +116,7 @@ wget ftp://ftp.ncbi.nlm.nih.gov/genomes/genbank/viral/Enterobacteria_phage_phiX1
 ### 4. YACHT
 
 -   **Option 1**: Download pre-built databases from [Zenodo](https://zenodo.org/communities/yacht/records?q=&l=list&p=1&s=10&sort=newest).
-    -   A direct link to the GTDB-RS226 database (ANI threshold 0.995) is available [here](https://oucruaap-my.sharepoint.com/:f:/g/personal/quantnm_oucru_org/Eu87eLI5JThKg4fNcJEYXAkBUMOSsJB3_MHtNukqVs4oag?e=4tlG0b).
+    -   A direct link to the pretrained GTDB-RS226 database (ANI threshold 0.995) is available [here](https://oucruaap-my.sharepoint.com/:f:/g/personal/quantnm_oucru_org/Eu87eLI5JThKg4fNcJEYXAkBUMOSsJB3_MHtNukqVs4oag?e=4tlG0b).
 -   **Option 2**: Build a custom database by following the [YACHT documentation](https://github.com/KoslickiLab/YACHT#creating-sketches-of-your-reference-database-genomes-yacht-sketch-ref).
 > **Note**: An ANI threshold of 0.995 is recommended to reduce false positives, as suggested in [this article](https://doi.org/10.1093/bioinformatics/btae047).
 
