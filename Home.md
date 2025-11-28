@@ -1,6 +1,6 @@
 # Welcome to **metaflow**
 
-<img src="https://github.com/tnmquann/profiler_sourmash/blob/main/docs/images/nfcore-metaflow_logo.png" width="40%" alt="metaflow logo"/>
+<img src="https://github.com/tnmquann/profiler_sourmash/blob/main/docs/images/metaflow_logo.png" width="40%" alt="metaflow logo"/>
 
 **metaflow** is a modular [Nextflow](https://www.nextflow.io/) pipeline for end-to-end analysis of Illumina short-read metagenomic data. It enables both rapid, read-level classification and high-resolution genome assembly in a single, streamlined workflow.
 
