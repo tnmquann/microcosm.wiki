@@ -2,16 +2,15 @@
 
 <img src="https://github.com/tnmquann/profiler_sourmash/blob/main/docs/images/metaflow_logo.png" width="40%" alt="metaflow logo"/>
 
-**metaflow** is a modular [Nextflow](https://www.nextflow.io/) pipeline for end-to-end analysis of Illumina short-read metagenomic data. It enables both rapid, read-level classification and high-resolution genome assembly in a single, streamlined workflow.
+**metaflow** is a robust, modular pipeline built on [Nextflow](https://www.nextflow.io/) for comprehensive analysis of Illumina **short-read** metagenomic data. Designed with practical experience in mind, this workflow streamlines both rapid, read-level classification and high-resolution genome assembly, making it accessible for users with minimal computational background.
 
 ## Key Features
 
-- **Read-based Taxonomic Classification**  
-  Assigns taxonomy to each sequencing read using a choice of classifiers (e.g., sourmash + yacht, sylpha).  
-  - Fast, scalable processing of large datasets  
-  - Customizable reference databases  
-  - Detailed per-sample and aggregated reports  
+- **Read-based Analysis**  
+  - Taxonomic assignment for each sequencing read is performed using an optimized combination of [`sourmash`](https://github.com/sourmash-bio/sourmash) and [`YACHT`](https://github.com/KoslickiLab/YACHT). This approach ensures fast, scalable processing, even for large datasets. Reference databases can be customized to fit your specific research needs.
+  - Detection of antimicrobial resistance genes (ARGs) is integrated via [`rgi_bwt`](https://github.com/arpcard/rgi/blob/master/docs/rgi_bwt.rst), providing actionable insights into resistance profiles.
 
-- **Metagenome Assembly & Binning**: Constructs contigs and recovers Metagenome Assembled Genomes (MAGs) for in silico characterization.  
+- **Metagenome Assembly & Binning**  
+  - The pipeline assembles contigs and performs binning to recover Metagenome Assembled Genomes (MAGs), enabling *in silico* characterization of microbial communities.
 
-For detailed installation steps, parameter descriptions, and advanced tutorials, use the sidebar navigation.  
+For step-by-step installation instructions, parameter explanations, and advanced usage tutorials, please refer to the sidebar navigation.
