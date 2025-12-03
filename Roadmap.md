@@ -7,7 +7,7 @@
 
 > **metaflow** is designed to deliver rapid, actionable results for professionals working in molecular epidemiology, enabling timely insights for outbreak investigation and surveillance. This pipeline is also optimized to run efficiently on resource-limited devices, making it accessible in a wide range of laboratory and field settings.
 
-Below is a visual summary of the **metaflow** pipeline. This diagram outlines the main analysis steps and how data moves through the workflow.
+**Note:** The workflow diagram below outlines features and modules that are *planned* for future upgrades. Some components shown may not be available in the current release.
 
 <p align="center">
   <img src="https://github.com/tnmquann/profiler_sourmash/blob/main/docs/images/metaflow_roadmap_metromap_light.png" width="70%" alt="metaflow roadmap workflow diagram"/>
