@@ -5,8 +5,6 @@
 
 ## Workflow Overview <a name="workflow-overview"></a>
 
-> **metaflow** is designed to deliver rapid, actionable results for professionals working in molecular epidemiology, enabling timely insights for outbreak investigation and surveillance. This pipeline is also optimized to run efficiently on resource-limited devices, making it accessible in a wide range of laboratory and field settings.
-
 **Note:** The workflow diagram below outlines features and modules that are *planned* for future upgrades. Some components shown may not be available in the current release.
 
 <p align="center">
