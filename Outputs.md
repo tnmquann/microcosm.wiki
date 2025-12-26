@@ -8,7 +8,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [Read-based analysis](#read-based-analysis) of preprocessed reads, including taxonomic classification and antimicrobial resistance genes (ARGs) identification.
   - [Taxonomic classification of trimmed reads](#taxonomic-classification-of-trimmed-reads)
   - [Antimicrobial resistance genes (ARGs) read-based analysis](#args-read-based-analysis)
-- [Assembly-based anslysis](#assembly-based-analysis) of preprocessed reads, including:
+- [Assembly-based analysis](#assembly-based-analysis) of preprocessed reads, including:
   - [Assembly](#assembly) of trimmed reads
   - [Contigs analysis](#contigs-analysis) of assemblies
   - [Binning and binning refinement](#binning-and-binning-refinement) of assembled contigs
@@ -18,7 +18,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 
 ## Sequence preprocessing
 
-These steps trim away the adapter sequences present in input reads, trims away bad quality bases and discard reads that are too short. It also removes host contaminants. FastQC is run for visualising the general quality metrics of the sequencing runs before and after trimming.
+These steps trim away the adapter sequences present in input reads, remove low-quality bases, and discard reads that are too short. It also removes host contaminants. FastQC is run for visualizing the general quality metrics of the sequencing runs before and after trimming.
 
 ### FastQC
 The pipeline runs FastQC on raw reads (`Raw_reads`) and processed files at each step (`Remove_HostGenome`, `Trimming`) to assess input and output data quality during preprocessing. The pipeline performs trimming and adapter removal first, followed by host genome removal.
@@ -37,7 +37,7 @@ The pipeline runs FastQC on raw reads (`Raw_reads`) and processed files at each 
 
 ### fastp
 
-[fastp](https://github.com/OpenGene/fastp) is a all-in-one fastq preprocessor for read/adapter trimming and quality control. It is used in this pipeline for trimming adapter sequences and discard low-quality reads. Its output is in the results folder and part of the MultiQC report.
+[fastp](https://github.com/OpenGene/fastp) is an all-in-one fastq preprocessor for read/adapter trimming and quality control. It is used in this pipeline for trimming adapter sequences and discarding low-quality reads. Its output is in the results folder and part of the MultiQC report.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -51,7 +51,7 @@ The pipeline runs FastQC on raw reads (`Raw_reads`) and processed files at each 
 
 ### Host read removal (hostile)
 
-[hostile](https://github.com/bede/hostile) is a tool for removing host sequences from genomic data, improving precision by removing fewer microbial reads than current methods. It supports single or paired FASTQ input, downloads a human reference genome upon first use, and offers privacy through integer read headers. It operates efficiently, requiring 4GB of RAM for short reads and 13GB for long reads. More details and benchmarks are available in the associated paper. Users need to provide the `--hostile_ref_name` parameter matching the reference genome name in `--hostile_reference` (if using a custom database) or `--hostile_index` (if letting the pipeline automatically select the database).
+[hostile](https://github.com/bede/hostile) is a tool for removing host sequences from genomic data, improving precision by removing fewer microbial reads than current methods. It supports single or paired FASTQ input, downloads a human reference genome upon first use, and offers privacy through integer read headers. It operates efficiently, requiring 4GB of RAM for short reads and 13GB for long reads. More details and benchmarks are available in the associated paper. Users must provide the `--hostile_ref_name` parameter matching the reference genome name in `--hostile_reference` (if using a custom database) or `--hostile_index` (if allowing the pipeline to automatically select the database).
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -63,14 +63,14 @@ The pipeline runs FastQC on raw reads (`Raw_reads`) and processed files at each 
 </details>
 
 ## Read-based analysis
-This step includes taxonomic assignment and detection of antimicrobial resistance genes (ARGs) from the preprocessed reads. Users need to provide the `--enable_readbase` parameter to activate this step.
+This step includes taxonomic assignment and detection of antimicrobial resistance genes (ARGs) from the preprocessed reads. Users must provide the `--enable_readbase` parameter to enable this step.
 
 ### Taxonomic classification of trimmed reads
 
 #### sourmash
 [sourmash](https://sourmash.readthedocs.io/en/latest/) is a tool for computing and comparing MinHash sketches of DNA sequences. It is used in this pipeline for taxonomic classification of trimmed reads. This significantly expands the range of operations that can be done quickly and in low memory.
 
-Currently, the pipeline does not automatically download the sourmash database. Users need to obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#2-sourmash), then provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
+Currently, the pipeline does not automatically download the sourmash database. Users must obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#2-sourmash), and provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -88,7 +88,7 @@ Currently, the pipeline does not automatically download the sourmash database. U
 #### YACHT
 [YACHT](https://github.com/KoslickiLab/YACHT) is a mathematically rigorous hypothesis test for the presence or absence of organisms in a metagenomic sample, based on average nucleotide identity (ANI).
 
-Currently, the pipeline does not automatically download the YACHT database. Users need to obtain pre-built databases or build their own following the instructions [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#3-yacht), then provide the `--yacht_database` and `--yacht_ksize` parameters corresponding to the database path and its k-mer length. For this sub-workflow to function, users must ensure the YACHT and sourmash reference databases are identical (same k-mer length and reference genomes).
+Currently, the pipeline does not automatically download the YACHT database. Users must obtain pre-built databases or build their own following the instructions [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#3-yacht), and provide the `--yacht_database` and `--yacht_ksize` parameters corresponding to the database path and its k-mer length. For this sub-workflow to function, users must ensure the YACHT and sourmash reference databases are identical (same k-mer length and reference genomes).
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -311,7 +311,7 @@ Typically, you would use `tiara_summary.tsv` as the primary file to see which bi
 </details>
 
 ##### Mapping contigs against metagenome sequences
-Currently pipeline is [bwa-mem2](https://github.com/bwa-mem2/bwa-mem2) to align trimmed reads against assembled contigs in order to calculate sequencing depth per contig and sample for downstream binning steps.
+Currently, the pipeline uses [bwa-mem2](https://github.com/bwa-mem2/bwa-mem2) to align trimmed reads against assembled contigs in order to calculate sequencing depth per contig and sample for downstream binning steps.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -759,7 +759,7 @@ Notes and recommendations
 
 [sourmash](https://sourmash.readthedocs.io/en/latest/) is a tool for computing and comparing MinHash sketches of DNA sequences. It is used in this pipeline for taxonomic classification of trimmed reads. This significantly expands the range of operations that can be done quickly and in low memory.
 
-Currently, the pipeline does not automatically download the sourmash database. Users need to obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#2-sourmash), then provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
+Currently, the pipeline does not automatically download the sourmash database. Users must obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#2-sourmash), and provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
 
 <details markdown="1">
 <summary>Output files</summary>
