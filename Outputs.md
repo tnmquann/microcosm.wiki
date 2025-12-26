@@ -511,6 +511,7 @@ By default, both the raw bins (and unbinned contigs) from the actual binning met
 
 Binette will remove contigs from bins that do not pass additional filtering criteria, and will discard redundant lower-quality output from binners that represent the same estimated 'organism', until the single highest quality bin is represented.
 
+> ⚠️ Binette requires CheckM2 database to proceed. Please provide the `--checkm2_db` parameter with the path to a pre-prepared CheckM2 database.
 > ⚠️ If Binette does not find any bins passing your selected threshold it will exit with an error. Therefore you will not find files in the `Binning/Binette/` results directory for that particular sample.
 
 <details markdown="1">
