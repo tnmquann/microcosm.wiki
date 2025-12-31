@@ -1,150 +1,149 @@
-## Quick Start <a name="Quick-Start"></a>
+> [!IMPORTANT]
+> **Database dependencies**
+> - metaflow relies on `sourmash` and `YACHT` for robust taxonomic classification. 
+> - If your workflow involves **read-based analysis** (requires both sourmash & YACHT) or **assembly-based analysis with taxonomic classification** (requires sourmash), you must prepare these databases prior to execution.
+> - For detailed setup instructions, please refer to the [Manual Database Setup](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#manual-database-setup-instructions) section.
+
+> [!CAUTION]
+> **Compatibility Warning** - To ensure seamless integration, your `sourmash` and `YACHT` databases must be generated using identical parameters: **database type** (e.g., GTDB), **k-mer size**, and **scaled value**. Mismatched parameters will cause pipeline failures.
+
+## Read-based analysis
+
+Once your `sourmash` and `YACHT` databases are ready, you can launch the `metaflow` pipeline. Below are examples for different input formats.
+
+### Option 1: Using a samplesheet (CSV)
+This is the recommended method for complex datasets.
 
 ```bash
-# With csv file
 nextflow run main.nf \
     --input /path/to/your/samples.csv \
     --input_format csv \
     -profile conda \
     --outdir /path/to/output/directory \
-    --hostile_reference /path/to/hostile/reference \
-    --hostile_index "your-hostile-index-name" \
-    --hostile_ref_name "your-hostile-ref-name" \
     --sourmash_database /path/to/your/sourmash_database \
     --yacht_database /path/to/your/yacht_database.json \
-    --ksize 31
+    --enable_readbase
+```
 
-# With directory of FASTQ files
+### Option 2: Using a Directory of FASTQ files
+Useful for quick runs on a folder of raw data.
+
+```bash
 nextflow run main.nf \
     --input /path/to/your/fastq_directory \
     --input_format directory \
     -profile conda \
     --outdir /path/to/output/directory \
-    --hostile_reference /path/to/hostile/reference \
-    --hostile_index "your-hostile-index-name" \
-    --hostile_ref_name "your-hostile-ref-name" \
     --sourmash_database /path/to/your/sourmash_database \
     --yacht_database /path/to/your/yacht_database.json \
-    --ksize 31
+    --enable_readbase
 ```
+
+> [!NOTE]
+> **Configuration details**
+> - The examples above use the `conda` profile.
+> - Default settings assume a **k-size of 31** for both databases.
+> - The pipeline is configured to perform **only** read-based taxonomic classification.
+> - To include read-based Antimicrobial Resistance Gene (ARG) analysis, append the `--enable_rgi_bwt` flag.
+
+> [!TIP]
+> **Database recommendation**
+> For comprehensive bacterial and archaeal analysis, we recommend using the **GTDB-R226** database.
+> - Use `k=31` for **species-level** resolution.
+> - Use `k=51` for **strain-level** resolution.
 
 ---
 
-## Input Requirements <a name="Input-Requirements"></a>
+## Assembly-based Analysis
 
-### Sample CSV Format
-The input file (e.g. 'input.csv') is a six-column, comma-separated file with the following structure:
-```csv
-sample_id,run_id,group,short_reads_1,short_reads_2,long_reads
-sample1,1,0,data/sample1_1.fq.gz,data/sample1_2.fq.gz,data/sample1.fastq.gz
-```
--   **`sample_id`**: Sample identifier, which determines the subdirectory where results are stored per-sample.
--   **`run_id`**: Run identifier, which determines the highest-level directory name in the results directory.
--   **`group`**: Group ID, which can be any string.
--   **`short_reads_1`**: Location of input forward read FASTQ files.
--   **`short_reads_2`**: Location of input reverse read FASTQ files.
--   **`long_reads`**: Location of input long read FASTQ files.
+For assembly-based workflows, ensure your `sourmash` database is prepared.
 
-> ℹ️ **Input File Formatting**
-> - Any number of samples can be included, provided they do not have identical `run_id` and `sample_id` combinations.
-> - Inputs containing spaces should be enclosed in quotation marks (`"`).
-> - Periods (`.`) in sample and run IDs will be automatically replaced with underscores (`_`) in the output.
-
-### Directory Format
-A directory containing paired-end FASTQ files. The pipeline automatically identifies read pairs based on common naming conventions (`_1`/`_2`).
-
-### Supported File Formats
--   **Short reads**: `.fastq.gz`, `.fastq`
--   **Long reads**: `.fasta`, `.fa`
-
----
-
-## Pipeline Parameters <a name="Pipeline-Parameters"></a>
-
-### Required Parameters
-
-| Parameter           | Description                               | Default Value |
-| ------------------- | ----------------------------------------- | ------------- |
-| `input`             | Path to input CSV file or FASTQ directory | `null`        |
-| `input_format`      | Input format (`csv` or `directory`)       | `csv`         |
-| `sourmash_database` | Path to sourmash SBT database             | `null`        |
-| `yacht_database`    | Path to YACHT database JSON file          | `null`        |
-
-### Preprocessing Parameters
-
-| Parameter             | Description                                                        | Default Value     |
-| --------------------- | ------------------------------------------------------------------ | ----------------- |
-| `hostile_reference`   | Path to a pre-existing hostile reference directory. If `null`, it will be downloaded. | `null`            |
-| `hostile_index`       | Name of the hostile index to use or download.                      | `"human-t2t-hla"` |
-| `hostile_ref_name`    | Explicit reference name for hostile.                               | `"human-t2t-hla"` |
-| `fastp_adapter_fasta` | Path to a FASTA file containing adapter sequences for fastp.       | `null`            |
-
-### Directory Configuration
-
-| Parameter               | Description                               | Default Value                               |
-| ----------------------- | ----------------------------------------- | ------------------------------------------- |
-| `outdir`                | Main output directory                     | `./results`                                 |
-| `merged_seq_dir`        | Directory for merged sequences            | `${params.outdir}/Merged sequences`         |
-| `sketches_dir`          | Directory for sourmash sketch files       | `${params.outdir}/Sourmash - YACHT/sketches`|
-| `yacht_results_dir`     | Directory for YACHT results               | `${params.outdir}/Sourmash - YACHT`         |
-| `fastmultigather_dir`   | Directory for fastmultigather results     | `${params.outdir}/Sourmash - YACHT`         |
-| `processed_results_dir` | Directory for final processed results     | `${params.outdir}/Sourmash - YACHT`         |
-| `qc_raw_dir`            | Directory for raw read QC reports         | `${params.outdir}/QC/Raw_reads`             |
-| `qc_trim_dir`           | Directory for trimmed read QC reports     | `${params.outdir}/QC/Trimming`              |
-| `qc_rmhost_dir`         | Directory for host-removed QC reports     | `${params.outdir}/QC/Remove host genome`    |
-| `trim_dir`              | Directory for trimmed reads               | `${params.outdir}/Trimming`                 |
-| `rmhost_dir`            | Directory for host-removed reads          | `${params.outdir}/Remove host genome`       |
-
-### Analysis Parameters
-
-| Parameter | Description             | Default Value |
-| --------- | ----------------------- | ------------- |
-| `ksize`   | K-mer size for sourmash | `31`          |
-
-### Process Control
-
-| Parameter               | Description                      | Default Value |
-| ----------------------- | -------------------------------- | ------------- |
-| `enable_copymergedseqs` | Copy merged sequence files       | `true`        |
-| `enable_copysketch`     | Copy sketch files                | `true`        |
-| `enable_copyintermediate` | Copy intermediate files          | `true`        |
-| `publish_dir_mode`      | Mode for publishing output files | `copy`        |
-
-### Customizing Tool Arguments
-For fine-grained control over the arguments passed to specific tools, define them in a Nextflow configuration file. Use the `process` scope, the `withName` selector, and the `ext` map to pass custom arguments.
-
-For example, create a custom configuration file and supply it to the run command:
 ```bash
 nextflow run main.nf \
-    --input samples.csv \
+    --input /path/to/your/samples.csv \
+    --input_format csv \
     -profile conda \
-    -c /path/to/your/custom_params.config
+    --outdir /path/to/output/directory \
+    --sourmash_database /path/to/your/sourmash_database
 ```
 
+> [!NOTE]
+> **Workflow overview**
+> Running the command above (defaulting to `k=31` for sourmash) triggers a comprehensive analysis pipeline:
+> 1.  **Preprocessing:** Quality control of raw sequences.
+> 2.  **Assembly:** Parallel assembly using **MEGAHIT** and **metaSPAdes**.
+> 3.  **QC:** Assembly quality assessment via **QUAST**.
+> 4.  **Contig Analysis:** Basic analysis of assembled contigs (skani is excluded).
+> 5.  **Binning:** Multi-tool binning with **MetaBAT2**, **MaxBin2**, **COMEBin**, and **SemiBin2**.
+> 6.  **Refinement:** Bin consolidation and refinement using **Binette**.
+> 7.  **Bin QC:** Quality assessment with **CheckM2**.
+> 8.  **Annotation:** Functional annotation via **Prokka**.
+> 9.  **Classification:** Taxonomic classification of bins using **sourmash**.
+>
+> *Note: Apart from the user-provided `sourmash` database, all other required reference data will be automatically downloaded by the pipeline.*
+
+> [!TIP]
+> **Customization**
+> If you prefer to perform taxonomic classification manually (e.g., using GTDB-Tk), you can disable the automated step by adding `--skip_bin_classification`.
+
 ---
 
-## Resource Requirements <a name="Resource-Requirements"></a>
+## Troubleshooting & FAQ
 
-The table below outlines the default computational resources for each process, identified by different process labels. These resources will automatically increase if a task is retried due to an error.
+### Why is the proportion of unclassified reads so high?
 
-| Process Label | CPU | Memory | Time |
-| --- | --- | --- | --- |
-| **Default** | 1 | 7 GB | 4 hours |
-| `process_single` | 1 | 6 GB | 4 hours |
-| `process_low` | 4 | 12 GB | 4 hours |
-| `process_medium` | 12 | 60 GB | 8 hours |
-| `process_high` | 25 | 120 GB | 16 hours |
-| `process_long` | (Default) | (Default) | 20 hours |
-| `process_high_memory` | (Default) | 200 GB | (Default) |
+> [!NOTE]
+> **Understanding Unclassified Reads**
+> A high unclassified proportion (>50%) represents the estimated DNA mass in your sample that `sourmash gather` could not match to any reference genome.
+>
+> Accurate relative abundance estimation relies on the reference database having near-perfect coverage of the strains in your sample. In metagenomics, this is often theoretically ideal but practically difficult to achieve.
 
-If you are finding that you are running out of memory, or if you have limited swap memory, you can alter the preset resource usages for individual processes in `conf/base.config`.
+**Common causes:**
 
----
+1.  **Unweighted results:**
+    *   *Issue:* Calculating k-mer proportions based only on presence/absence.
+    *   *Impact:* Sequencing errors generate unique k-mers that don't match references, inflating the unclassified count.
 
-## Error Handling <a name="Error-Handling"></a>
+2.  **Weighted results issues:**
+    *   **Strain-level bias:** If your sample contains a specific strain absent from the database (or only a distant relative is present), its DNA mass cannot be accurately assigned.
+    *   **Low ANI (Average Nucleotide Identity):** Low genetic similarity between sample and reference reduces k-mer matches, underestimating the identified DNA mass (`bp_match`).
+    *   **High scaled parameter ($\sigma$):** A large scaled value (e.g., 10,000) undersamples the data. Rare organisms may be missed entirely, or their abundance estimated unreliably.
+    *   **Inappropriate k-mer size:** A very large $k$ (e.g., 51) makes the search highly specific but "brittle." Minor evolutionary divergences prevent k-mers from matching, reducing sensitivity.
 
-The pipeline implements automatic error recovery:
+3.  **Assembler limitations:**
+    *   Low-abundance organisms may not be fully recovered during assembly.
+    *   Assemblers often collapse strain variants into a single consensus, losing specific variation data.
 
--   Maximum 3 retries per task
--   Automatic resource scaling on retry
--   Configurable error strategy
+### Error: Incompatible sourmash/YACHT database versions
+
+If the pipeline fails due to database incompatibility, verify that your `sourmash` and `YACHT` files share the exact same attributes:
+*   **Database Type:** (e.g., GTDB, RefSeq)
+*   **k-mer Size:** (e.g., 31, 51)
+*   **Scaled Value:** (e.g., 1000, 2000)
+
+*Solution:* You must regenerate the databases with matching parameters or download compatible pre-computed versions.
+
+### How is Relative Abundance calculated?
+
+In the read-based sub-workflow, relative abundance is computed in `${projectDir}/bin/py_scripts/read_based/process_sourmash_results.py` using the formula:
+
+$$ \boxed{\text{relative\_abundance} = \left(\frac{\text{unique\_intersect\_bp}}{\text{scaled}} \times \text{median\_abund}\right) \times \frac{1}{\text{total\_weighted\_hashes}}} $$
+
+<details markdown="1">
+<summary><strong>Why use <code>median_abund</code> instead of <code>mean_abund</code>?</strong></summary>
+
+We use `median_abund` because it is robust against outliers. In complex metagenomes, coverage depth can vary wildly across a genome due to sequencing bias or conserved regions. The median provides a more stable representation of the "typical" abundance of a species than the mean.
+
+</details>
+
+### Reporting other issues
+
+If you encounter an error not covered here, please reach out via the GitHub repository issues page or contact us at `quantnm@oucru.org` or `minhquan.tdn.ct1619@gmail.com`. To help us debug effectively, please include:
+
+*   **Versions:** metaflow and Nextflow versions.
+*   **Environment:** Operating System (OS).
+*   **Error Log:** The complete error message from the terminal and any relevant `.log` files.
+*   **Context:** The exact command run (including parameters) and steps taken prior to failure.
+*   **Data:** A description of the input data (or a sample file, if shareable).
+
+We are committed to resolving your issues promptly!
