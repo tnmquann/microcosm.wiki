@@ -73,7 +73,7 @@ nextflow run main.nf \
 > 1.  **Preprocessing:** Quality control of raw sequences.
 > 2.  **Assembly:** Parallel assembly using **MEGAHIT** and **metaSPAdes**.
 > 3.  **QC:** Assembly quality assessment via **QUAST**.
-> 4.  **Contig Analysis:** Basic analysis of assembled contigs (skani is excluded).
+> 4.  **Contig analysis:** Basic analysis of assembled contigs (skani is excluded).
 > 5.  **Binning:** Multi-tool binning with **MetaBAT2**, **MaxBin2**, **COMEBin**, and **SemiBin2**.
 > 6.  **Refinement:** Bin consolidation and refinement using **Binette**.
 > 7.  **Bin QC:** Quality assessment with **CheckM2**.
