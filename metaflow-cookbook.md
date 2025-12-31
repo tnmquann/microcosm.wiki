@@ -54,7 +54,7 @@ nextflow run main.nf \
 
 ---
 
-## Assembly-based Analysis
+## Assembly-based analysis
 
 For assembly-based workflows, ensure your `sourmash` database is prepared.
 
