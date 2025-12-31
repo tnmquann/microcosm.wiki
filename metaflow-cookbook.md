@@ -77,7 +77,7 @@ nextflow run main.nf \
 > 5.  **Binning:** Multi-tool binning with **MetaBAT2**, **MaxBin2**, **COMEBin**, and **SemiBin2**.
 > 6.  **Refinement:** Bin consolidation and refinement using **Binette**.
 > 7.  **Bin QC:** Quality assessment with **CheckM2**.
-> 8.  **Annotation:** Functional annotation via **Prokka**.
+> 8.  **Annotation:** Bin annotation via **Prokka**.
 > 9.  **Classification:** Taxonomic classification of bins using **sourmash**.
 >
 > *Note: Apart from the user-provided `sourmash` database, all other required reference data will be automatically downloaded by the pipeline.*
