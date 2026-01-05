@@ -22,7 +22,7 @@ Define where the pipeline should find input data and save output data.
 
 | Parameter | Description | Type | Default |
 | :--- | :--- | :--- | :--- |
-| `input` | &bull; Path to input CSV file containing sample information or directory containing FASTQ files.<br>&bull; See [input specifications](https://github.com/tnmquann/profiler_sourmash/wiki/Usage#input-specifications-) for details. | `string` | `null` |
+| `input` | &bull; Path to input CSV file containing sample information or directory containing FASTQ files.<br>&bull; See [input specifications](https://github.com/tnmquann/metaflow/wiki/Usage#input-specifications-) for details. | `string` | `null` |
 | `outdir` | The output directory where results will be saved. | `string` | `./results` |
 | `input_format` | Format of input files. Can be either `csv` or `directory`. | `string` | `csv` |
 | `publish_dir_mode` | &bull; Method used to save pipeline results to output directory.<br>&bull; Available options: `symlink`, `rellink`, `link`, `copy`, `copyNoFollow`, `move`. | `string` | `copy` |
@@ -81,7 +81,7 @@ Options for the read-based taxonomic profiling.
 | :--- | :--- | :--- | :--- |
 | `enable_readbase` | Run the read-based profiling subworkflow instead of assembly-based. | `boolean` | `false` |
 | **sourmash & YACHT** | | | |
-| `sourmash_database` | &bull; Path to sourmash database (.rocksdb, .zip, or directory).<br>&bull; The pipeline supports using multiple databases separated by spaces (Example: `--sourmash_database “/path/to/db/1 /path/to/db/2 ... ”`).<br>&bull; See [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#2-sourmash) for instructions on preparing the database. | `string` | `null` |
+| `sourmash_database` | &bull; Path to sourmash database (.rocksdb, .zip, or directory).<br>&bull; The pipeline supports using multiple databases separated by spaces (Example: `--sourmash_database “/path/to/db/1 /path/to/db/2 ... ”`).<br>&bull; See [here](https://github.com/tnmquann/metaflow/wiki/Installation#2-sourmash) for instructions on preparing the database. | `string` | `null` |
 | `sourmash_taxonomy_csv` | &bull; Path to taxonomy lineages CSV file for sourmash.<br>&bull; You can download these files (identified by the `.lineages.csv` extension) from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/).<br>&bull; The pipeline supports using multiple taxonomy lineages CSV files separated by spaces (Example: `--sourmash_taxonomy_csv “/path/to/csv/1 /path/to/csv/2 ... ”`). | `string` | `null` |
 | `sourmash_ksize` | k-mer size for sourmash sketching. | `integer` | `31` |
 | `sourmash_thresholdbp` | &bull; Threshold in base pairs for sourmash gather.<br>&bull; See [here](https://github.com/sourmash-bio/sourmash/issues/995) for usage details. | `integer` | `50000` |
@@ -105,7 +105,7 @@ Options for antimicrobial resistance gene identification using `rgi_bwt`.
 | `rgi_include_wildcard` | &bull; Include wildcard variants in RGI.<br>&bull; *Modifies tool parameter(s): `--include_wildcard`*.<br>&bull; If using a custom CARD database, the CARD-R database must also be downloaded to use this option. | `boolean` | `true` |
 | `rgi_include_other_models` | &bull; Include other model types in RGI.<br>&bull; *Modifies tool parameter(s): `--include_other_models`*.<br>&bull; If using a custom CARD database, the CARD-R database must also be downloaded to use this option. | `boolean` | `false` |
 | `rgi_bwt_args` | Additional RGI BWT arguments. | `string` | `--local --clean` |
-| `rgi_preparecarddb_dir` | &bull; Directory for RGI database.<br>&bull; See [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#4-card-database-for-rgi_bwt) for manual CARD database setup instructions. | `string` | `null` |
+| `rgi_preparecarddb_dir` | &bull; Directory for RGI database.<br>&bull; See [here](https://github.com/tnmquann/metaflow/wiki/Installation#4-card-database-for-rgi_bwt) for manual CARD database setup instructions. | `string` | `null` |
 | `rgi_preparecarddb_args` | Additional RGI preparecarddb arguments. | `string` | `null` |
 | `rgi_bwt_prefix` | Custom prefix for RGI bwt outputs. | `string` | `null` |
 
@@ -167,7 +167,7 @@ Options for analyzing assembled contigs, including annotation and classification
 | `genomad_splits` | Splits the marker database into smaller chuncks and searches each of them independently to prevent running out of memory.<br>&bull; *Modifies tool parameter(s): `--splits`*. | `integer` | `1` |
 | `genomad_e2e_options` | Additional command-line options for geNomad.<br>&bull; Defaults to enabling [genomad’s score calibration algorithm](https://portal.nersc.gov/genomad/score_calibration.html), which uses sample composition data to estimate the true underlying probabilities. | `string` | `--enable-score-calibration` |
 | **skani** | | | |
-| `skani_db` | Path to skani database.<br>&bull; Defaults to **no** automatic download if this parameter is not provided.<br>&bull; See available databases [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#6-skani). | `string` | `null` |
+| `skani_db` | Path to skani database.<br>&bull; Defaults to **no** automatic download if this parameter is not provided.<br>&bull; See available databases [here](https://github.com/tnmquann/metaflow/wiki/Installation#6-skani). | `string` | `null` |
 | `skip_skani_search` | Skip skani ANI-based classification. | `boolean` | `true` |
 | `skani_search_options` | Additional skani arguments. | `string` | `null` |
 | **Tiara** | | | |
@@ -283,7 +283,7 @@ This step uses sourmash-related parameters from read-based taxonomic profiling.
 
 | Parameter | Description | Type | Default |
 | :--- | :--- | :--- | :--- |
-| `sourmash_database` | Path to sourmash database (.rocksdb, .zip, or directory).<br>&bull; The pipeline supports using multiple databases separated by spaces (Example: `--sourmash_database “/path/to/db/1 /path/to/db/2 ... ”`).<br>&bull; See [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#2-sourmash) for instructions on preparing the database. | `string` | `null` |
+| `sourmash_database` | Path to sourmash database (.rocksdb, .zip, or directory).<br>&bull; The pipeline supports using multiple databases separated by spaces (Example: `--sourmash_database “/path/to/db/1 /path/to/db/2 ... ”`).<br>&bull; See [here](https://github.com/tnmquann/metaflow/wiki/Installation#2-sourmash) for instructions on preparing the database. | `string` | `null` |
 | `sourmash_taxonomy_csv` | Path to taxonomy lineages CSV file for sourmash.<br>&bull; You can download these files (identified by the `.lineages.csv` extension) from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/).<br>&bull; The pipeline supports using multiple taxonomy lineages CSV files separated by spaces (Example: `--sourmash_taxonomy_csv “/path/to/csv/1 /path/to/csv/2 ... ”`). | `string` | `null` |
 | `sourmash_ksize` | k-mer size for sourmash sketching. | `integer` | `31` |
 | `sourmash_thresholdbp` | Threshold in base pairs for sourmash gather.<br>&bull; See [here](https://github.com/sourmash-bio/sourmash/issues/995) for usage details. | `integer` | `50000` |

@@ -1,6 +1,6 @@
 # Welcome to **metaflow**
 
-<img src="https://github.com/tnmquann/profiler_sourmash/blob/main/docs/images/metaflow_logo.png" width="40%" alt="metaflow logo"/>
+<img src="https://github.com/tnmquann/metaflow/blob/main/docs/images/metaflow_logo.png" width="40%" alt="metaflow logo"/>
 
 **metaflow** is a robust, modular pipeline built on [Nextflow](https://www.nextflow.io/) for comprehensive analysis of Illumina **short-read** metagenomic data. Designed with practical experience in mind, this workflow streamlines both rapid, read-level classification and high-resolution genome assembly, making it accessible for users with minimal computational background. It delivers rapid, actionable results for professionals working in molecular epidemiology, enabling timely insights for outbreak investigation and surveillance, and is optimized to run efficiently on resource-limited devices for broad accessibility in laboratory and field settings.
 

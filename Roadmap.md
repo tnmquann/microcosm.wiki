@@ -8,7 +8,7 @@
 **Note:** The workflow diagram below outlines features and modules that are *planned* for future upgrades. Some components shown may not be available in the current release.
 
 <p align="center">
-  <img src="https://github.com/tnmquann/profiler_sourmash/blob/main/docs/images/metaflow_roadmap_metromap_light.png" width="70%" alt="metaflow roadmap workflow diagram"/>
+  <img src="https://github.com/tnmquann/metaflow/blob/main/docs/images/metaflow_roadmap_metromap_light.png" width="70%" alt="metaflow roadmap workflow diagram"/>
 </p>
 
 ## Development Roadmap <a name="development-roadmap"></a>

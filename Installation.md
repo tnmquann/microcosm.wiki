@@ -54,12 +54,12 @@
 ### 1. Clone the Pipeline
 
 ```bash
-git clone --single-branch --branch main https://github.com/tnmquann/profiler_sourmash.git
+git clone --single-branch --branch main https://github.com/tnmquann/metaflow.git
 ```
-- Or download the [latest release](https://github.com/tnmquann/profiler_sourmash/releases/latest).
+- Or download the [latest release](https://github.com/tnmquann/metaflow/releases/latest).
 - Or use this command to download and unzip in one step:
 ```bash
-nextflow pull tnmquann/profiler_sourmash
+nextflow pull tnmquann/metaflow
 ```
 
 ### 2. Install Nextflow

@@ -70,7 +70,7 @@ This step includes taxonomic assignment and detection of antimicrobial resistanc
 #### sourmash
 [sourmash](https://sourmash.readthedocs.io/en/latest/) is a tool for computing and comparing MinHash sketches of DNA sequences. It is used in this pipeline for taxonomic classification of trimmed reads. This significantly expands the range of operations that can be done quickly and in low memory.
 
-Currently, the pipeline does not automatically download the sourmash database. Users must obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#2-sourmash), and provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
+Currently, the pipeline does not automatically download the sourmash database. Users must obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/metaflow/wiki/Installation#2-sourmash), and provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -88,7 +88,7 @@ Currently, the pipeline does not automatically download the sourmash database. U
 #### YACHT
 [YACHT](https://github.com/KoslickiLab/YACHT) is a mathematically rigorous hypothesis test for the presence or absence of organisms in a metagenomic sample, based on average nucleotide identity (ANI).
 
-Currently, the pipeline does not automatically download the YACHT database. Users must obtain pre-built databases or build their own following the instructions [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#3-yacht), and provide the `--yacht_database` and `--yacht_ksize` parameters corresponding to the database path and its k-mer length. For this sub-workflow to function, users must ensure the YACHT and sourmash reference databases are identical (same k-mer length and reference genomes).
+Currently, the pipeline does not automatically download the YACHT database. Users must obtain pre-built databases or build their own following the instructions [here](https://github.com/tnmquann/metaflow/wiki/Installation#3-yacht), and provide the `--yacht_database` and `--yacht_ksize` parameters corresponding to the database path and its k-mer length. For this sub-workflow to function, users must ensure the YACHT and sourmash reference databases are identical (same k-mer length and reference genomes).
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -761,7 +761,7 @@ Notes and recommendations
 
 [sourmash](https://sourmash.readthedocs.io/en/latest/) is a tool for computing and comparing MinHash sketches of DNA sequences. It is used in this pipeline for taxonomic classification of trimmed reads. This significantly expands the range of operations that can be done quickly and in low memory.
 
-Currently, the pipeline does not automatically download the sourmash database. Users must obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#2-sourmash), and provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
+Currently, the pipeline does not automatically download the sourmash database. Users must obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/metaflow/wiki/Installation#2-sourmash), and provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
 
 <details markdown="1">
 <summary>Output files</summary>

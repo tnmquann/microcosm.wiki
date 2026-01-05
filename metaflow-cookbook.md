@@ -2,7 +2,7 @@
 > **Database dependencies**
 > - metaflow relies on `sourmash` and `YACHT` for robust taxonomic classification. 
 > - If your workflow involves **read-based analysis** (requires both sourmash & YACHT) or **assembly-based analysis with taxonomic classification** (requires sourmash), you must prepare these databases prior to execution.
-> - For detailed setup instructions, please refer to the [Manual Database Setup](https://github.com/tnmquann/profiler_sourmash/wiki/Installation#manual-database-setup-instructions) section.
+> - For detailed setup instructions, please refer to the [Manual Database Setup](https://github.com/tnmquann/metaflow/wiki/Installation#manual-database-setup-instructions) section.
 
 > [!CAUTION]
 > **Compatibility Warning** - To ensure seamless integration, your `sourmash` and `YACHT` databases must be generated using identical parameters: **database type** (e.g., GTDB), **k-mer size**, and **scaled value**. Mismatched parameters will cause pipeline failures.

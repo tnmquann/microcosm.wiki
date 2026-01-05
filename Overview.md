@@ -10,7 +10,7 @@
 The diagram below summarizes the planned workflow for upcoming releases of **metaflow**. Some modules shown may not be available in the current version.
 
 <p align="center">
-  <img src="https://github.com/tnmquann/profiler_sourmash/blob/main/docs/images/metaflow_currentbeta_cleaned_metromap_light.png" width="70%" alt="metaflow workflow diagram"/>
+  <img src="https://github.com/tnmquann/metaflow/blob/main/docs/images/metaflow_currentbeta_cleaned_metromap_light.png" width="70%" alt="metaflow workflow diagram"/>
 </p>
 
 ---

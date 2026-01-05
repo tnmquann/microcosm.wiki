@@ -130,7 +130,7 @@ You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-c
 
 When you run the above command, Nextflow automatically pulls the pipeline code from GitHub and stores it as a cached version. When running the pipeline after this, it will always use the cached version if available - even if the pipeline has been updated since. To make sure that you’re running the latest version of the pipeline, make sure that you regularly update the cached version of the pipeline:
 ```bash
-nextflow pull tnmquann/profiler_sourmash
+nextflow pull tnmquann/metaflow
 ```
 
 ---
@@ -139,9 +139,9 @@ nextflow pull tnmquann/profiler_sourmash
 
 Specify the pipeline version with `-r` to ensure reproducibility:
 ```bash
-nextflow run tnmquann/profiler_sourmash -r v1.0.0
+nextflow run tnmquann/metaflow -r v1.0.0
 ```
-Find available versions on the [releases page](https://github.com/tnmquann/profiler_sourmash/releases).
+Find available versions on the [releases page](https://github.com/tnmquann/metaflow/releases).
 
 ---
 
