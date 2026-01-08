@@ -60,6 +60,8 @@ git clone --single-branch --branch main https://github.com/tnmquann/metaflow.git
 - Or use this command to download and unzip in one step:
 ```bash
 nextflow pull tnmquann/metaflow
+# Use this command to check pipeline info (if necessary)
+nextflow info tnmquann/metaflow
 ```
 
 ### 2. Install Nextflow
