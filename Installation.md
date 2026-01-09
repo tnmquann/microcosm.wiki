@@ -26,7 +26,7 @@
 
 ### Software
 
-- [Nextflow](https://www.nextflow.io/docs/latest/install.html) (version 24 or later recommended)
+- [Nextflow](https://www.nextflow.io/docs/latest/install.html) (version 25 or later recommended)
 - [Java](http://www.oracle.com/technetwork/java/javase/downloads/index.html) (version 16 to 22, required by Nextflow)
 - [Conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html) and/or [Mamba](https://github.com/conda-forge/miniforge) for package and environment management.
 - Optional: A container runtime engine like [Docker](https://www.docker.com/) or [Apptainer](https://apptainer.org/docs/admin/main/installation.html).
