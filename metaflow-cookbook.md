@@ -137,7 +137,7 @@ We use `median_abund` because it is robust against outliers. In complex metageno
 </details>
 
 ### `Max. contig ID length` error when annotating MAGs with Prokka
-This issue typically shows up when Prokka is given assemblies with very long contig identifiers, which is common for MAGs produced by metaSPAdes.
+[This issue](https://github.com/tseemann/prokka/issues/76) typically shows up when Prokka is given assemblies with very long contig identifiers, which is common for MAGs produced by metaSPAdes.
 * Option 1 (recommended): Add `--annotation_prokka_retaincontigheaders` so Prokka keeps the original contig names instead of trying to rewrite them. This is the safest fix and works well in most pipelines.
 * Option 2 (generally not preferred): Switch the assembler from metaSPAdes to MEGAHIT. metaSPAdes tends to generate extremely long contig IDs, which is what usually triggers this error.
 * Option 3: Use Bakta for annotation (`--bin_annotation_tool bakta`), or skip the bin annotation step entirely with `--skip_bin_annotation` and run annotation manually later if you need more con
