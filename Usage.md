@@ -3,6 +3,7 @@
 - [Input Specifications ](#input-specifications-)
   - [Samplesheet CSV Input ](#samplesheet-csv-input-)
   - [Directory Input ](#directory-input-)
+  - [Genome Input ](#genome-input-)
 - [Running the pipeline ](#running-the-pipeline-)
 - [Updating the pipeline ](#updating-the-pipeline-)
 - [Version Control ](#version-control-)
@@ -22,10 +23,11 @@
 - [Output Directory Structure ](#output-directory-structure-)
   - [Read-based subworkflow](#read-based-subworkflow)
   - [Assembly-based subworkflow](#assembly-based-subworkflow)
+  - [Bacterial genome analysis](#bacterial-genome-analysis)
 ---
 
 ### Input Specifications <a name="input-specifications"></a>
-**metaflow** supports two main input formats via the `--input_format` parameter: `directory` and `csv`.
+**microcosm** supports two main read input formats via the `--input_format` parameter: `directory` and `csv`. Genome FASTA files for the bacterial genome analysis are given separately with `--genome_input` ([see below](#genome-input-)).
 
 #### Samplesheet CSV Input <a name="samplesheet-csv-input"></a>
 
@@ -62,6 +64,25 @@ nextflow run main.nf \
     --input /path/to/your/fastq_directory \
     --input_format directory
 ```
+
+#### Genome Input <a name="genome-input"></a>
+
+`--genome_input` takes a CSV of genome FASTA files (assemblies or MAGs made elsewhere) and runs only the [bacterial genome analysis](https://github.com/tnmquann/microcosm/wiki/microcosm-cookbook#bacterial-genome-analysis): read preprocessing, assembly and binning are skipped, and `--input` is not needed.
+
+| Column | Required | Description |
+| :--- | :--- | :--- |
+| `sample_id` | Yes | Genome name, used in the output file names. |
+| `fasta` | Yes | Path to the FASTA file (`.fa`, `.fasta`, `.fna`, optionally `.gz`). A relative path is resolved against the folder of the CSV file. |
+| `lineage` | No | GTDB lineage (`d__Bacteria;p__...;s__...`). When valid, the genome is not reclassified; when blank, it is classified with sourmash (`--sourmash_database`, `--sourmash_taxonomy_csv`) or GTDB-Tk (`--bin_classifier gtdbtk --gtdbtk_db`). |
+| `run_id`, `group`, `assembler` | No | Kept as metadata. |
+
+```csv
+sample_id,fasta,lineage
+kpneumoniae_HS11286,genomes/kpneumoniae_HS11286.fasta.gz,
+styphi_CT18,genomes/styphi_CT18.fasta.gz,d__Bacteria;p__Pseudomonadota;c__Gammaproteobacteria;o__Enterobacterales;f__Enterobacteriaceae;g__Salmonella;s__Salmonella enterica
+```
+
+Only genomes resolved as `d__Bacteria` are analysed; the others are listed in `Bacterial_Analysis/routing/excluded_genomes.tsv` or `unresolved_genomes.tsv` with the reason. A ready-to-use example is in `test_data/bacterial_genomes/genome_input.csv`.
 
 ---
 
@@ -130,7 +151,7 @@ You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-c
 
 When you run the above command, Nextflow automatically pulls the pipeline code from GitHub and stores it as a cached version. When running the pipeline after this, it will always use the cached version if available - even if the pipeline has been updated since. To make sure that you’re running the latest version of the pipeline, make sure that you regularly update the cached version of the pipeline:
 ```bash
-nextflow pull tnmquann/metaflow
+nextflow pull tnmquann/microcosm
 ```
 
 ---
@@ -139,9 +160,9 @@ nextflow pull tnmquann/metaflow
 
 Specify the pipeline version with `-r` to ensure reproducibility:
 ```bash
-nextflow run tnmquann/metaflow -r v1.0.0
+nextflow run tnmquann/microcosm -r 2.0.0
 ```
-Find available versions on the [releases page](https://github.com/tnmquann/metaflow/releases).
+Find available versions on the [releases page](https://github.com/tnmquann/microcosm/releases).
 
 ---
 
@@ -198,17 +219,17 @@ Default resource settings per process label:
 
 | Label               | CPU | Memory | Time     |
 |---------------------|-----|--------|----------|
-| Default             | 1   | 7 GB   | 4 hours  |
+| Default             | 1   | 16 GB  | 8 hours  |
 | process_single      | 1   | 6 GB   | 4 hours  |
 | process_low         | 4   | 12 GB  | 4 hours  |
-| process_medium      | 12  | 60 GB  | 8 hours  |
-| process_high        | 25  | 120 GB | 16 hours |
-| process_long        | —   | —      | 20 hours |
-| process_high_memory | —   | 200 GB | —        |
+| process_medium      | 12  | 60 GB  | 16 hours |
+| process_high        | 25  | 120 GB | 24 hours |
+| process_long        | —   | —      | 72 hours |
+| process_high_memory | —   | 256 GB | —        |
 
 For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original, then 3 x original). If it still fails after the third attempt then the pipeline execution is stopped.
 
-To change the resource requests, please see the [max resources](https://nf-co.re/docs/usage/configuration#max-resources) and [tuning workflow resources](https://nf-co.re/docs/usage/configuration#tuning-workflow-resources) section of the nf-core website.
+All requests are capped by `--max_cpus`, `--max_memory` and `--max_time` (Nextflow `process.resourceLimits`). To change the resource requests, please see the [max resources](https://nf-co.re/docs/usage/configuration#max-resources) and [tuning workflow resources](https://nf-co.re/docs/usage/configuration#tuning-workflow-resources) section of the nf-core website.
 
 ---
 
@@ -259,7 +280,7 @@ NXF_OPTS='-Xms1g -Xmx4g'
 DAS Tool may not always be able to refine bins due to insufficient recovery of enough single-copy genes. In these cases you will get a NOTE such as
 
 ```bash
-[16/d330a6] NOTE: Process METAFLOW:BINNING_REFINEMENT:DASTOOL_DASTOOL (test_minigut_sample2)
+[16/d330a6] NOTE: Process MICROCOSM:BINNING_REFINEMENT:DASTOOL_DASTOOL (test_minigut_sample2)
 ```
 
 In this case, bin refinement has not necessarily failed but was unable to complete the refinement. You will therefore not expect to find any output files in the `Binning/DASTool/` results directory for that particular sample.
@@ -273,7 +294,7 @@ Binette requires CheckM2 database to proceed. When using this tool, you need to 
 Binette may not always be able to refine bins due to insufficient recovery of enough single-copy genes. In these cases you will get a NOTE such as
 
 ```bash
-[16/d330a6] NOTE: Process METAFLOW:BINNING_REFINEMENT:BINETTE_BINETTE (test_minigut_sample2)
+[16/d330a6] NOTE: Process MICROCOSM:BINNING_REFINEMENT:BINETTE_BINETTE (test_minigut_sample2)
 ```
 
 In this case, bin refinement has not necessarily failed but was unable to complete the refinement. You will therefore not expect to find any output files in the `Binning/Binette/` results directory for that particular sample.
@@ -301,6 +322,19 @@ outdir/
 ├── Trimming/
 ├── Readbased_Analysis/
 │   ├── rgi_bwt/
+│   ├── Post_processing/
+│   │   ├── <batch-prefix>_default/
+│   │   ├── <batch-prefix>_phyloseq/
+│   │   ├── <batch-prefix>_taxburst/
+│   │   ├── <batch-prefix>_rgi_bwt/
+│   │   └── <sample_id>/
+│   │       ├── default/
+│   │       ├── phyloseq/
+│   │       ├── taxburst/
+│   │       └── rgi_bwt/
+│   ├── sylph/                  (--readbased_taxotools sylph)
+│   │   ├── profile/  sylphtax/  phyloseq/
+│   │   └── <batch-prefix>_sylphtax_<datatype>.tsv
 │   └── Sourmash-YACHT/
 │       ├── final_results/
 │       ├── fastmultigather/
@@ -313,7 +347,7 @@ outdir/
 │       └── yacht_results/
 ```
 
-Each directory is created automatically by the pipeline and contains outputs relevant to its analysis step. The results of the ARG read-based analysis will be located in the folder `./Readbased_Analysis/rgi_bwt/`, and the results of the read-based taxonomic classification will be located in `./Readbased_Analysis/Sourmash-YACHT/final_results/`.
+Each directory is created automatically by the pipeline and contains outputs relevant to its analysis step. The results of the ARG read-based analysis will be located in the folder `./Readbased_Analysis/rgi_bwt/`, the sourmash + YACHT profiles in `./Readbased_Analysis/Sourmash-YACHT/final_results/`, the sylph profiles in `./Readbased_Analysis/sylph/` and the post-processed tables in `./Readbased_Analysis/Post_processing/`.
 
 #### Assembly-based subworkflow
 
@@ -323,11 +357,17 @@ The following tree illustrates the organization of output files generated by the
 outdir/
 ├── Databases/
 │   ├── genomad/
-│   ├── bakta/
+│   ├── Bakta/
 │   ├── CheckM/
 │   ├── CheckM2/
 │   ├── GUNC/
-│   └── BUSCO/
+│   ├── BUSCO/
+│   ├── AMRFinderPlus/   # bacterial downstream downloads (--save_<tool>_db)
+│   ├── RGI/
+│   ├── ResFinder/
+│   ├── DeepARG/
+│   ├── VirulenceFinder/
+│   └── ParaType/
 ├── Preprocess/
 │   ├── Merged_sequences/
 │   └── QC/
@@ -373,7 +413,37 @@ outdir/
 │   └── mapped_reads/
 ├── Taxonomy/
 │   ├── sourmash/
+│   ├── GTDB-Tk/         (--bin_classifier gtdbtk)
 │   └── Tiara/
+├── Bacterial_Analysis/  (--genome_input or --enable_bacterial_downstream; see above)
+├── MultiQC/
+└── pipeline_info/
 ```
+
+#### Bacterial genome analysis
+
+With `--genome_input` or `--enable_bacterial_downstream`, results are published below `${outdir}/Bacterial_Analysis/`, one folder per tool and one file per genome (`<genome_id>.<tool>.*`), plus one summary table per tool (`<prefix>` is the last folder name of `--outdir`):
+
+```text
+Bacterial_Analysis/
+├── routing/          bacterial_routing_manifest.tsv, excluded_genomes.tsv, unresolved_genomes.tsv
+├── amr/
+│   ├── amrfinderplus/ abricate/ rgi/ resfinder/ deeparg/
+│   ├── hamronization/          <genome_id>.<tool>_hamronized.tsv
+│   ├── argnorm/                <genome_id>.<tool>_hamronized_argnorm.tsv
+│   ├── hamronization_summary/  amr_summary.tsv, amr_summary_argnorm.tsv
+│   └── summary/                <prefix>_{amrfinderplus,abricate,rgi,resfinder,pointfinder,disinfinder,deeparg}.tsv
+├── general_typing/
+│   ├── mlst/ virulencefinder/ plasmidfinder/
+│   └── summary/                <prefix>_{mlst,virulencefinder,plasmidfinder}.tsv
+├── klebsiella/
+│   ├── kleborate/
+│   └── summary/                <prefix>_kleborate.tsv
+└── salmonella/
+    ├── sistr/ seqsero2/ genotyphi/ paratype/ routing/
+    └── summary/                <prefix>_{sistr,seqsero2,genotyphi,paratype,salmonella_typing}.tsv
+```
+
+Every run also writes `MultiQC/<prefix>_multiqc_report.html` and `pipeline_info/` (execution report, timeline, `microcosm_software_versions.yml`).
 
 This structure helps organize results from each major analysis step, including assembly, binning, annotation, and quality control.

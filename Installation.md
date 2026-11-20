@@ -23,10 +23,13 @@
   - [8. CheckM/CheckM2](#8-checkmcheckm2)
   - [9. GUNC](#9-gunc)
   - [10. Bakta](#10-bakta)
+  - [11. sylph and sylph-tax](#11-sylph-and-sylph-tax)
+  - [12. GTDB-Tk](#12-gtdb-tk)
+  - [13. Bacterial genome analysis databases](#13-bacterial-genome-analysis-databases)
 
 ### Software
 
-- [Nextflow](https://www.nextflow.io/docs/latest/install.html) (version 25 or later recommended)
+- [Nextflow](https://www.nextflow.io/docs/latest/install.html) **version 26.04.0 or later** (required since microcosm 2.0.0, which uses the Nextflow strict syntax)
 - [Java](http://www.oracle.com/technetwork/java/javase/downloads/index.html) (version 16 to 22, required by Nextflow)
 - [Conda](https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html) and/or [Mamba](https://github.com/conda-forge/miniforge) for package and environment management.
 - Optional: A container runtime engine like [Docker](https://www.docker.com/) or [Apptainer](https://apptainer.org/docs/admin/main/installation.html).
@@ -54,14 +57,14 @@
 ### 1. Clone the Pipeline
 
 ```bash
-git clone --single-branch --branch main https://github.com/tnmquann/metaflow.git
+git clone --single-branch --branch main https://github.com/tnmquann/microcosm.git
 ```
-- Or download the [latest release](https://github.com/tnmquann/metaflow/releases/latest).
+- Or download the [latest release](https://github.com/tnmquann/microcosm/releases/latest).
 - Or use this command to download and unzip in one step:
 ```bash
-nextflow pull tnmquann/metaflow
+nextflow pull tnmquann/microcosm
 # Use this command to check pipeline info (if necessary)
-nextflow info tnmquann/metaflow
+nextflow info tnmquann/microcosm
 ```
 
 ### 2. Install Nextflow
@@ -117,6 +120,9 @@ nextflow info
 | **CheckM2**   | Assembly-based    | ~3 GB          | Yes                  | [CheckM2 download](https://zenodo.org/records/14897628) | Use `--save_checkm2_data` to save database |
 | **GUNC**      | Assembly-based    | ~12.6 GB       | Yes                  | [GUNC docs](https://grp-bork.embl-community.io/gunc/usage.html#gunc-download-db) | Use `--gunc_database_type` to select |
 | **Bakta**     | Assembly-based/Annotation        | 4–85 GB        | Yes (default: full)                  | [Bakta download](https://zenodo.org/records/14916843) | Use `--annotation_bakta_db_downloadtype` |
+| **sylph**     | Read-based (`--readbased_taxotools sylph`) | Variable | No | [sylph pre-built databases](https://github.com/bluenote-1577/sylph/wiki/Pre%E2%80%90built-databases) | `--sylph_database`; sylph-tax metadata for `--sylph_taxonomy` |
+| **GTDB-Tk**   | Assembly-based/Bin classification (`--bin_classifier gtdbtk`) | > 100 GB | No | [GTDB-Tk reference data](https://ecogenomics.github.io/GTDBTk/installing/index.html#gtdb-tk-reference-data) | Extract the archive yourself; pass the folder with `--gtdbtk_db` |
+| **AMRFinderPlus, CARD (RGI main), ResFinder/PointFinder/DisinFinder, DeepARG, VirulenceFinder, Paratype** | Bacterial genome analysis | ~5 GB (DeepARG) to ~12 GB (CARD) | Yes | See [section 13](#13-bacterial-genome-analysis-databases) | Saved to `${outdir}/Databases/<Tool>/` by default (`--save_<tool>_db`) |
 
 ---
 
@@ -264,6 +270,31 @@ Below are step-by-step guides for manual setup of each supported database. Follo
 - **Option 1:** Let the pipeline setup (do not use `--annotation_bakta_db`). Use `--annotation_bakta_db_downloadtype` to select database type (‘full’ (default), ‘light’) and `--save_bakta_db` to save database.
 - **Option 2:** Manual download via [Zenodo](https://zenodo.org/records/14916843).
     - ~4GB (light) or ~85GB (full) after extraction.
+
+### 11. sylph and sylph-tax
+
+- Not downloaded by the pipeline. Download a pre-built database (`*.syldb` or `*.syl2db`, e.g. GTDB R226) from the [sylph wiki](https://github.com/bluenote-1577/sylph/wiki/Pre%E2%80%90built-databases) and pass it with `--sylph_database` (comma-separated for several).
+- For taxonomy (`--enable_sylphtax`), download the sylph-tax metadata file matching each database (e.g. `gtdb_r226_metadata.tsv.gz`, see [sylph-tax](https://github.com/bluenote-1577/sylph-tax)) and pass it with `--sylph_taxonomy`, one file per database in the same order.
+
+### 12. GTDB-Tk
+
+- Not downloaded by the pipeline (the reference data is over 100 GB). Download and extract the GTDB-Tk reference data (release 226 for GTDB-Tk 2.7.2) following the [GTDB-Tk docs](https://ecogenomics.github.io/GTDBTk/installing/index.html#gtdb-tk-reference-data), then pass the extracted folder with `--gtdbtk_db`. Only needed with `--bin_classifier gtdbtk`.
+
+### 13. Bacterial genome analysis databases
+
+Used by `--genome_input` and `--enable_bacterial_downstream`. Every database parameter is optional:
+
+| Tool | Parameter | When not set |
+|---|---|---|
+| AMRFinderPlus | `--amrfinderplus_db` | current release downloaded (`amrfinder_update`) |
+| RGI main (CARD) | `--rgi_preparecarddb_dir` | CARD downloaded and prepared (shared with `rgi_bwt`) |
+| ResFinder / PointFinder / DisinFinder | `--resfinder_db`, `--pointfinder_db`, `--disinfinder_db` | downloaded at `--resfinder_db_revision` |
+| DeepARG | `--deeparg_db` | downloaded (`--deeparg_db_version`) |
+| VirulenceFinder | `--virulencefinder_db` | downloaded at `--virulencefinder_db_revision` |
+| Paratype | `--paratype_bundle` | downloaded at `--paratype_revision` |
+| PlasmidFinder, ABRicate, MLST, Kleborate, SISTR, SeqSero2, Mykrobe | - | databases bundled with the containers |
+
+A downloaded database is saved to `${outdir}/Databases/<Tool>/` (`--save_amrfinderplus_db`, `--save_rgi_db`, `--save_resfinder_db`, `--save_deeparg_db`, `--save_virulencefinder_db`, `--save_paratype_db`, all `true` by default), so later runs can pass it by path. Nothing is downloaded when no bacterial genome reaches the analysis.
 
 ---
 

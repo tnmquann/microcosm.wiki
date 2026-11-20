@@ -8,6 +8,8 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [Read-based analysis](#read-based-analysis) of preprocessed reads, including taxonomic classification and antimicrobial resistance genes (ARGs) identification.
   - [Taxonomic classification of trimmed reads](#taxonomic-classification-of-trimmed-reads)
   - [Antimicrobial resistance genes (ARGs) read-based analysis](#args-read-based-analysis)
+  - [Read-based post-processing](#read-based-post-processing)
+  - [sylph read-based profiling](#sylph-read-based-profiling)
 - [Assembly-based analysis](#assembly-based-analysis) of preprocessed reads, including:
   - [Assembly](#assembly) of trimmed reads
   - [Contigs analysis](#contigs-analysis) of assemblies
@@ -15,6 +17,8 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
   - [Bins quality evaluation](#bins-quality-evaluation)
   - [Taxonomic classification of binned genomes](#taxonomic-classification-of-binned-genomes)
   - [Genome annotation of binned genomes](#genome-annotation-of-binned-genomes)
+- [Bacterial genome analysis](#bacterial-genome-analysis) of bacterial bins or genome FASTAs: routing, general typing, AMR, *Klebsiella* and *Salmonella* typing.
+- [MultiQC report](#multiqc-report) of the whole run.
 
 ## Sequence preprocessing
 
@@ -70,7 +74,7 @@ This step includes taxonomic assignment and detection of antimicrobial resistanc
 #### sourmash
 [sourmash](https://sourmash.readthedocs.io/en/latest/) is a tool for computing and comparing MinHash sketches of DNA sequences. It is used in this pipeline for taxonomic classification of trimmed reads. This significantly expands the range of operations that can be done quickly and in low memory.
 
-Currently, the pipeline does not automatically download the sourmash database. Users must obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/metaflow/wiki/Installation#2-sourmash), and provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
+Currently, the pipeline does not automatically download the sourmash database. Users must obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/microcosm/wiki/Installation#2-sourmash), and provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -88,7 +92,7 @@ Currently, the pipeline does not automatically download the sourmash database. U
 #### YACHT
 [YACHT](https://github.com/KoslickiLab/YACHT) is a mathematically rigorous hypothesis test for the presence or absence of organisms in a metagenomic sample, based on average nucleotide identity (ANI).
 
-Currently, the pipeline does not automatically download the YACHT database. Users must obtain pre-built databases or build their own following the instructions [here](https://github.com/tnmquann/metaflow/wiki/Installation#3-yacht), and provide the `--yacht_database` and `--yacht_ksize` parameters corresponding to the database path and its k-mer length. For this sub-workflow to function, users must ensure the YACHT and sourmash reference databases are identical (same k-mer length and reference genomes).
+Currently, the pipeline does not automatically download the YACHT database. Users must obtain pre-built databases or build their own following the instructions [here](https://github.com/tnmquann/microcosm/wiki/Installation#3-yacht), and provide the `--yacht_database` and `--yacht_ksize` parameters corresponding to the database path and its k-mer length. For this sub-workflow to function, users must ensure the YACHT and sourmash reference databases are identical (same k-mer length and reference genomes).
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -126,6 +130,37 @@ If `--rgi_preparecarddb_dir` is specified, the output directory will also contai
 <summary>Output files</summary>
 
 - `Databases/RGI/`
+
+</details>
+
+### Read-based post-processing
+
+With `--readbased_postprocess all|phyloseq|taxburst|rgi_bwt`, the sourmash + YACHT results are converted into ready-to-use tables (`bin/py_scripts/read_based/post_processing.py`). Filters are set with `--readbased_postprocess_options` (default `--min_coverage 0.05`). `[prefix]` is the last folder name of `--outdir`.
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `Readbased_Analysis/Post_processing/` (batch mode)
+  - `[prefix]_default/[prefix].processed_microcosm.csv`: one standard table (taxonomy per rank, relative abundance per sample); written by `default` and `all`.
+  - `[prefix]_phyloseq/{otu_table,tax_table,sample_data}.csv`: tables for [`phyloseq`](https://joey711.github.io/phyloseq/) (`otu_table()`, `tax_table()`, `sample_data()`).
+  - `[prefix]_taxburst/*.taxburst.csv`, `*.taxburst.split.csv`: input tables for `taxburst` charts, merged and per sample.
+  - `[prefix]_rgi_bwt/`: RGI bwt gene tables collected over the samples (needs `--enable_rgi_bwt`).
+- `Readbased_Analysis/Post_processing/[sample_id]/{default,phyloseq,taxburst,rgi_bwt}/` (single-sketch mode, `--enable_singlesketch`), plus the all-sample aggregates.
+
+</details>
+
+### sylph read-based profiling
+
+[sylph](https://github.com/bluenote-1577/sylph) profiles the paired reads of each sample directly against a sylph database (`--readbased_taxotools sylph` or `microcosm,sylph`). With `--enable_sylphtax`, [sylph-tax](https://github.com/bluenote-1577/sylph-tax) adds the taxonomy.
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `Readbased_Analysis/sylph/`
+  - `profile/[sample_id].tsv`: `sylph profile` output, one row per detected genome (taxonomic and sequence abundance, adjusted ANI, effective coverage).
+  - `sylphtax/[sample_id].sylphmpa`: `sylph-tax taxprof` profile (MetaPhlAn-like format; `--enable_sylphtax`).
+  - `[prefix]_sylphtax_[datatype].tsv`: clade × sample table merged over the samples (`--sylph_datatype`).
+  - `phyloseq/{otu_table,tax_table,sample_data}.csv`: phyloseq tables (`--readbased_postprocess phyloseq|all` with `--enable_sylphtax`).
 
 </details>
 
@@ -608,7 +643,7 @@ Besides the reference files or output files created by BUSCO, the following summ
 
 [CheckM](https://ecogenomics.github.io/CheckM/) provides a set of tools for assessing the quality of genomes recovered from isolates, single cells, or metagenomes. It provides robust estimates of genome completeness and contamination by using collocated sets of genes that are ubiquitous and single-copy within a phylogenetic lineage
 
-By default, metaflow runs CheckM with the `check_lineage` workflow that places genome bins on a reference tree to define lineage-marker sets, to check for completeness and contamination based on lineage-specific marker genes. and then subsequently runs `qa` to generate the summary files.
+By default, microcosm runs CheckM with the `check_lineage` workflow that places genome bins on a reference tree to define lineage-marker sets, to check for completeness and contamination based on lineage-specific marker genes. and then subsequently runs `qa` to generate the summary files.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -761,7 +796,7 @@ Notes and recommendations
 
 [sourmash](https://sourmash.readthedocs.io/en/latest/) is a tool for computing and comparing MinHash sketches of DNA sequences. It is used in this pipeline for taxonomic classification of trimmed reads. This significantly expands the range of operations that can be done quickly and in low memory.
 
-Currently, the pipeline does not automatically download the sourmash database. Users must obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/metaflow/wiki/Installation#2-sourmash), and provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
+Currently, the pipeline does not automatically download the sourmash database. Users must obtain pre-built databases from [ctbrown’s farm](https://farm.cse.ucdavis.edu/~ctbrown/sourmash-db/) or build their own following the instructions [here](https://github.com/tnmquann/microcosm/wiki/Installation#2-sourmash), and provide the `--sourmash_database` and `--sourmash_ksize` parameters corresponding to the database path and its k-mer length.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -774,6 +809,20 @@ Currently, the pipeline does not automatically download the sourmash database. U
   - `taxannotate/[assembler]-[binner/binrefine]-[rawbins/Binette/DASTool]-[sample_id].batch.manysketch_sourmash_gather.with-lineages.csv.gz`: Result of running `sourmash taxannotate` on `*.batch.manysketch_sourmash_gather.csv` with the database provided in `--sourmash_taxonomy_csv`. This file contains all raw information returned by `sourmash taxannotate` for all `[sample_id]`.
   - `taxgenome/[assembler]-[binner/binrefine]-[rawbins/Binette/DASTool]-[sample_id].classifications.csv`: Result of running `sourmash taxgenome` on `*.batch.manysketch_sourmash_gather.with-lineages.csv.gz`. This file contains aggregated taxonomic abundance information for all `[sample_id]`.
   - `summary/[sample_id]_combined_{sourmash_gather,sourmash_gather.with-lineages,genome_classification}.csv`: Summary files for each step: `sourmash fastmultigather`, `sourmash taxannotate`, and `sourmash taxgenome` for each `[sample_id]`.
+
+</details>
+
+#### GTDB-Tk
+
+With `--bin_classifier gtdbtk --gtdbtk_db <release226>`, bins (and `--genome_input` genomes without a lineage) are classified with [GTDB-Tk](https://github.com/Ecogenomics/GTDBTk) `classify_wf` instead of sourmash, one call per sample. The summaries are converted to the same table as sourmash, so the bacterial routing works the same way.
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `Taxonomy/GTDB-Tk/`
+  - `[bin_set]/[bin_set].{bac120,ar53}.summary.tsv`: GTDB-Tk classification summaries (lineage, closest reference, ANI, `warnings`).
+  - `[bin_set]/[bin_set].log`, `[bin_set].warnings.log`, `gtdbtk.json`, `classify/`: GTDB-Tk logs and intermediate files.
+  - `summary/[bin_set].gtdbtk_classification.csv`, `summary/[sample_id]_combined_genome_classification.csv`: classifications in the sourmash `genome_classification` format, used for routing.
 
 </details>
 
@@ -831,5 +880,112 @@ If `--save_bakta_db` is specified, the output directory will also contain the re
 
 - `Databases/Bakta/`
   - `bakta_database/`: Bakta database files used for annotation.
+
+</details>
+
+## Bacterial genome analysis
+
+Bacterial bins (`--enable_bacterial_downstream`) or genome FASTAs (`--genome_input`) resolved as `d__Bacteria` are typed and screened for AMR. Each tool writes one file per genome (`[genome_id]` = bin name or `sample_id` of `--genome_input`) and one stacked summary per tool (`summary/[prefix]_[tool].tsv`, `genome_id` first). Folders of tools that did not run are absent.
+
+### Routing
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `Bacterial_Analysis/routing/`
+  - `bacterial_routing_manifest.tsv`: genomes sent to the downstream tools, with their lineage, the matched `--bacterial_decision_table` row and the steps/parameters chosen.
+  - `excluded_genomes.tsv`: genomes not analysed (non-bacterial lineage, e.g. archaea).
+  - `unresolved_genomes.tsv`: genomes without a usable lineage, with the reason given by the classifier (e.g. `no_resolved_lineage_from_BIN_CLASSIFICATION (gtdbtk: No bacterial or archaeal marker)`).
+
+</details>
+
+### General typing
+
+[MLST](https://github.com/tseemann/mlst), [VirulenceFinder](https://bitbucket.org/genomicepidemiology/virulencefinder) and [PlasmidFinder](https://bitbucket.org/genomicepidemiology/plasmidfinder).
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `Bacterial_Analysis/general_typing/`
+  - `mlst/[genome_id].mlst.tsv`: scheme, sequence type and alleles.
+  - `virulencefinder/[genome_id].virulencefinder.{tsv,txt,json,standard.json}`, `*-virulence_genes.fsa`, `*-hit_in_genome_seq.fsa`: virulence genes found.
+  - `plasmidfinder/[genome_id].plasmidfinder.{tsv,txt,json}`, `*-plasmid_seqs.fsa`, `*-hit_in_genome_seq.fsa`: plasmid replicons found.
+  - `summary/[prefix]_{mlst,virulencefinder,plasmidfinder}.tsv`.
+
+</details>
+
+### Antimicrobial resistance
+
+[AMRFinderPlus](https://github.com/ncbi/amr), [ABRicate](https://github.com/tseemann/abricate), [RGI](https://github.com/arpcard/rgi) (contig mode), [ResFinder](http://genepi.food.dtu.dk/resfinder) with PointFinder and DisinFinder, and [DeepARG](https://github.com/gaarangoa/deeparg). Each report is converted to one format by [hAMRonization](https://github.com/pha4ge/hAMRonization) and normalised to ARO terms by [ARGnorm](https://github.com/BigDataBiology/argNorm) (RGI is already in ARO terms).
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `Bacterial_Analysis/amr/`
+  - `amrfinderplus/[genome_id].amrfinderplus.tsv`
+  - `abricate/[genome_id].abricate.tsv`
+  - `rgi/[genome_id].rgi.{txt,json}`
+  - `resfinder/[genome_id].resfinder.json`, `resfinder/[genome_id].resfinder/` (ResFinder, PointFinder and DisinFinder tables, `pheno_table.txt`, hit sequences)
+  - `deeparg/[genome_id].deeparg.mapping.{ARG,potential.ARG}`, `*.align.daa*`
+  - `hamronization/[genome_id].[tool]_hamronized.tsv`, `argnorm/[genome_id].[tool]_hamronized_argnorm.tsv`
+  - `hamronization_summary/amr_summary.tsv`, `amr_summary_argnorm.tsv`: all genomes and tools in one table.
+  - `summary/[prefix]_{amrfinderplus,abricate,rgi,resfinder,pointfinder,disinfinder,deeparg}.tsv`
+
+</details>
+
+### *Klebsiella* / *Escherichia*
+
+[Kleborate](https://github.com/klebgenomics/Kleborate) v3 with the preset chosen from the lineage (`--kleborate_preset_map`).
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `Bacterial_Analysis/klebsiella/`
+  - `kleborate/[genome_id].kleborate.txt`
+  - `summary/[prefix]_kleborate.tsv`
+
+</details>
+
+### *Salmonella*
+
+[SISTR](https://github.com/phac-nml/sistr_cmd) and [SeqSero2](https://github.com/denglab/SeqSero2) for every *Salmonella*; the SISTR serovar sends Typhi to [Mykrobe](https://github.com/Mykrobe-tools/mykrobe) + [GenoTyphi](https://github.com/typhoidgenomics/genotyphi) and Paratyphi A to [Paratype](https://github.com/CHRF-Genomics/Paratype).
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `Bacterial_Analysis/salmonella/`
+  - `sistr/[genome_id].tab`, `[genome_id]-allele.{fasta,json}`, `[genome_id]-cgmlst.csv`
+  - `seqsero2/[genome_id].seqsero2_result.tsv`
+  - `genotyphi/[genome_id].mykrobe.json`, `[genome_id].genotype_predictResults.tsv`
+  - `paratype/[genome_id].tsv`
+  - `routing/[genome_id].salmonella_{routing,evidence}.tsv`: serovar route chosen and the evidence used.
+  - `summary/[prefix]_{sistr,seqsero2,genotyphi,paratype,salmonella_typing}.tsv`
+
+</details>
+
+### Downloaded databases
+
+Databases downloaded because no path was given are saved for later runs (turn off with `--save_<tool>_db false`):
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `Databases/{AMRFinderPlus,RGI,ResFinder,DeepARG,VirulenceFinder,ParaType}/`
+
+</details>
+
+## MultiQC report
+
+[MultiQC](https://multiqc.info/) collects the results of the run into one HTML report (`--skip_multiqc` to turn off). Sections appear only for the tools that ran: read QC (FastQC, fastp, hostile), microcosm top taxa, sylph and sylph-tax, RGI bwt, QUAST and Bowtie2 for assemblies, contigs (SeqKit + coverage, Pyrodigal or Prokka, geNomad, Tiara, skani), bins (Tiara, QUAST, assembly_stats, CheckM2, CheckM, BUSCO, GUNC, Prokka / Bakta, GTDB-Tk or sourmash, bin taxonomy and summary), bacterial genomes (overview, RGI main), the parameters that differ from the defaults and the software versions.
+
+<details markdown="1">
+<summary>Output files</summary>
+
+- `MultiQC/`
+  - `[prefix]_multiqc_report.html`: the report.
+  - `[prefix]_multiqc_report_data/`: the parsed data behind every section.
+- `pipeline_info/`
+  - `microcosm_software_versions.yml`: versions of every tool used in the run.
+  - Nextflow execution report, timeline and trace.
 
 </details>

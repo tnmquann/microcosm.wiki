@@ -7,18 +7,18 @@
 
 ## Workflow Diagram <a name="workflow-diagram"></a>
 
-The diagram below summarizes the planned workflow for upcoming releases of **metaflow**. Some modules shown may not be available in the current version.
+The diagram below summarizes the workflow of **microcosm** 2.0.0. Modules still planned are listed in the [Roadmap](https://github.com/tnmquann/microcosm/wiki/Roadmap).
 
 <p align="center">
-  <img src="https://github.com/tnmquann/metaflow/blob/main/docs/images/metaflow_currentbeta_cleaned_metromap_light.png" width="70%" alt="metaflow workflow diagram"/>
+  <img src="https://github.com/tnmquann/microcosm/blob/main/docs/images/microcosm_currentbeta_cleaned_metromap_light.png" width="70%" alt="microcosm workflow diagram"/>
 </p>
 
 ---
 
 ## Pipeline Description <a name="pipeline-description"></a>
-**metaflow** is a modular Nextflow pipeline for comprehensive, end-to-end analysis of Illumina short-read metagenomic data. It is designed to be accessible for users with limited computational background, while providing rapid, actionable results for molecular epidemiology and related fields. The pipeline is optimized to run efficiently on resource-limited devices.
+**microcosm** is a modular Nextflow pipeline for comprehensive, end-to-end analysis of Illumina short-read metagenomic data. It is designed to be accessible for users with limited computational background, while providing rapid, actionable results for molecular epidemiology and related fields. The pipeline is optimized to run efficiently on resource-limited devices.
 
-The workflow consists of eight major stages:
+The workflow consists of nine major stages:
 
 1. **Read Decontamination & Quality Control**
    - Pre-QC assessment with [`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
@@ -28,7 +28,8 @@ The workflow consists of eight major stages:
    - Depth normalization with [`BBNorm`](https://sourceforge.net/projects/bbmap/) *(planned for future release)*
 
 2. **Read-based Analysis**
-   - Taxonomic classification using [`sourmash`](https://github.com/sourmash-bio/sourmash) + [`YACHT`](https://github.com/KoslickiLab/YACHT)
+   - Taxonomic classification using [`sourmash`](https://github.com/sourmash-bio/sourmash) + [`YACHT`](https://github.com/KoslickiLab/YACHT) (`microcosm` profiler, default), [`sylph`](https://github.com/bluenote-1577/sylph) (+ optional [`sylph-tax`](https://github.com/bluenote-1577/sylph-tax)), or both (`--readbased_taxotools`)
+   - Optional post-processing into a standard table, [`phyloseq`](https://joey711.github.io/phyloseq/) tables and `taxburst` charts (`--readbased_postprocess`)
    - Antimicrobial resistance gene (ARG) profiling with [`rgi_bwt`](https://github.com/arpcard/rgi/blob/master/docs/rgi_bwt.rst)
 
 3. **De novo Assembly, Contig Evaluation & Annotation**
@@ -53,29 +54,29 @@ The workflow consists of eight major stages:
    - Detection of chimerism and contamination in prokaryotic genomes with [`GUNC`](https://github.com/grp-bork/gunc)
 
 6. **MAGs Taxonomy & Annotation**
-   - Taxonomic assignment using [`sourmash`](https://github.com/sourmash-bio/sourmash) *(currently available)* or [`GTDB-Tk`](https://github.com/Ecogenomics/GTDBTk) *(planned for future release)*
+   - Taxonomic assignment using [`sourmash`](https://github.com/sourmash-bio/sourmash) (default) or [`GTDB-Tk`](https://github.com/Ecogenomics/GTDBTk) `classify_wf` (`--bin_classifier gtdbtk`)
    - Gene calling on bins with [`Bakta`](https://github.com/oschwengers/bakta) or [`Prokka`](https://github.com/tseemann/prokka)
 
 7. **Typing & Targeted Subworkflows**
-   - Subset MAGs of interest with `filter_bacteria.py`, then dispatch into per-MAG workflows:
+   - Bins classified as `d__Bacteria` (or genome FASTAs given with `--genome_input`) are routed by their GTDB lineage into per-genome workflows. Routing can be tuned per lineage with `--bacterial_decision_table`, and every tool can be turned off (`--skip_<tool>`):
 
    **7a. General Bacteria**
    - Virulence gene detection via [`VirulenceFinder`](https://bitbucket.org/genomicepidemiology/virulencefinder)
    - Sequence typing with [`MLST`](https://github.com/tseemann/mlst)
-   - Gene screening using [`BLASTN`](https://blast.ncbi.nlm.nih.gov/Blast.cgi)
    - Plasmid detection via [`PlasmidFinder`](https://cge.food.dtu.dk/services/PlasmidFinder/)
 
    **7b. _Salmonella_ spp.**
    - In silico serotyping with [`SeqSero2`](https://github.com/denglab/SeqSero2)
    - Antigen & cgMLST allele calling via [`SISTR`](https://github.com/phac-nml/sistr_cmd)
-   - *S*. Typhi lineage & AMR genotyping using [`GenoTyphi`](https://github.com/typhoidgenomics/genotyphi)
+   - *S*. Typhi lineage & AMR genotyping using [`Mykrobe`](https://github.com/Mykrobe-tools/mykrobe) + [`GenoTyphi`](https://github.com/typhoidgenomics/genotyphi)
    - *S.* Paratyphi A lineage & mutation using [`Paratype`](https://github.com/CHRF-Genomics/Paratype)
 
    **7c. _Klebsiella_ spp.**
-   - Pathogenicity & resistance profiling of KpSC with [`Kleborate`](https://github.com/klebgenomics/Kleborate)
+   - Pathogenicity & resistance profiling with [`Kleborate`](https://github.com/klebgenomics/Kleborate) v3 (`kpsc`, `kosc` or `escherichia` preset chosen from the lineage)
 
 8. **Antimicrobial Resistance Profiling**
-   - AMR gene/mutation detection via [`AMRFinderPlus`](https://github.com/ncbi/amr), [`ABRicate`](https://github.com/tseemann/abricate), [`RGI`](https://github.com/arpcard/rgi), [`ResFinder`](http://genepi.food.dtu.dk/resfinder), [`DeepARG`](https://github.com/gaarangoa/deeparg), [`PointFinder`](https://bitbucket.org/genomicepidemiology/pointfinder)
+   - AMR gene/mutation detection via [`AMRFinderPlus`](https://github.com/ncbi/amr), [`ABRicate`](https://github.com/tseemann/abricate), [`RGI`](https://github.com/arpcard/rgi), [`ResFinder`](http://genepi.food.dtu.dk/resfinder) with [`PointFinder`](https://bitbucket.org/genomicepidemiology/pointfinder) and DisinFinder, [`DeepARG`](https://github.com/gaarangoa/deeparg)
    - Consolidation of AMR outputs using [`hAMRonization`](https://github.com/pha4ge/hAMRonization) & [`ARGNorm`](https://github.com/BigDataBiology/argNorm)
 
-> Steps 7 & 8 are under active development and will be available in future releases.
+9. **Reporting**
+   - One [`MultiQC`](https://multiqc.info/) report for the whole run (read QC, profiles, RGI bwt, assemblies, contigs, bins and bacterial genomes), with the software versions of every tool and the parameters that differ from the defaults.
