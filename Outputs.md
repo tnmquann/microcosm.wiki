@@ -976,7 +976,7 @@ Databases downloaded because no path was given are saved for later runs (turn of
 
 ## MultiQC report
 
-[MultiQC](https://multiqc.info/) collects the results of the run into one HTML report (`--skip_multiqc` to turn off). Sections appear only for the tools that ran: read QC (FastQC, fastp, hostile), microcosm top taxa, sylph and sylph-tax, RGI bwt, QUAST and Bowtie2 for assemblies, contigs (SeqKit + coverage, Pyrodigal or Prokka, geNomad, Tiara, skani), bins (Tiara, QUAST, assembly_stats, CheckM2, CheckM, BUSCO, GUNC, Prokka / Bakta, GTDB-Tk or sourmash, bin taxonomy and summary), bacterial genomes (overview, RGI main), the parameters that differ from the defaults and the software versions.
+[MultiQC](https://multiqc.info/) collects the results of the run into one HTML report (`--skip_multiqc` to turn off). Sections appear only for the tools that ran: read QC (FastQC, fastp, hostile), microcosm top taxa, sylph and sylph-tax, RGI bwt, QUAST and Bowtie2 for assemblies, contigs (SeqKit + coverage, Pyrodigal or Prokka, geNomad, Tiara, skani), bins (Tiara, QUAST, assembly_stats, CheckM2, CheckM, BUSCO, GUNC, Prokka / Bakta, GTDB-Tk or sourmash, bin taxonomy and summary), bacterial genomes (overview, Kleborate, Salmonella typing, RGI main), the parameters that differ from the defaults and the software versions.
 
 <details markdown="1">
 <summary>Output files</summary>
