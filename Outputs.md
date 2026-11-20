@@ -416,18 +416,18 @@ Protein-coding genes are predicted for each assembly.
 <summary>Output files</summary>
 
 - `ContigsAnalysis/annotation/prokka/`
-  - `[assembler]-[sample_id].prokka.gff`: annotation in GFF3 format, containing both sequences and annotations.
-  - `[assembler]-[sample_id].prokka.gbk`: standard Genbank file derived from the master `.gff`.
-  - `[assembler]-[sample_id].prokka.faa`: protein FASTA file of the translated CDS sequences.
-  - `[assembler]-[sample_id].prokka.fna`: nucleotide FASTA file of the input contig sequences.
-  - `[assembler]-[sample_id].prokka.ffn`: nucleotide FASTA file of all the prediction transcripts (CDS, rRNA, tRNA, tmRNA, misc_RNA).
-  - `[assembler]-[sample_id].prokka.sqn`: Sequin file for GenBank submission.
-  - `[assembler]-[sample_id].prokka.fsa`: FASTA file of the input contig sequences, used by “tbl2asn” to create the .sqn file.
-  - `[assembler]-[sample_id].prokka.tbl`: Table file used by “tbl2asn” to create the .sqn file.
-  - `[assembler]-[sample_id].prokka.log`: log file.
-  - `[assembler]-[sample_id].prokka.txt`: statistics relating to the annotated features found.
-  - `[assembler]-[sample_id].prokka.err`: unacceptable annotations - the NCBI discrepancy report.
-  - `[assembler]-[sample_id].prokka.tsv`: tab-delimited feature table.
+  - `[assembler]-[sample_id].contigs.prokka.gff`: annotation in GFF3 format, containing both sequences and annotations.
+  - `[assembler]-[sample_id].contigs.prokka.gbk`: standard Genbank file derived from the master `.gff`.
+  - `[assembler]-[sample_id].contigs.prokka.faa`: protein FASTA file of the translated CDS sequences.
+  - `[assembler]-[sample_id].contigs.prokka.fna`: nucleotide FASTA file of the input contig sequences.
+  - `[assembler]-[sample_id].contigs.prokka.ffn`: nucleotide FASTA file of all the prediction transcripts (CDS, rRNA, tRNA, tmRNA, misc_RNA).
+  - `[assembler]-[sample_id].contigs.prokka.sqn`: Sequin file for GenBank submission.
+  - `[assembler]-[sample_id].contigs.prokka.fsa`: FASTA file of the input contig sequences, used by “tbl2asn” to create the .sqn file.
+  - `[assembler]-[sample_id].contigs.prokka.tbl`: Table file used by “tbl2asn” to create the .sqn file.
+  - `[assembler]-[sample_id].contigs.prokka.log`: log file.
+  - `[assembler]-[sample_id].contigs.prokka.txt`: statistics relating to the annotated features found.
+  - `[assembler]-[sample_id].contigs.prokka.err`: unacceptable annotations - the NCBI discrepancy report.
+  - `[assembler]-[sample_id].contigs.prokka.tsv`: tab-delimited feature table.
 </details>
 
 #### Contigs classification 
