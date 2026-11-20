@@ -106,8 +106,7 @@ outdir/
 │   ├── contig_stats/
 │   ├── coverage/
 │   ├── genomad/
-│   ├── skani/
-│   └── mapped_reads/
+│   └── skani/
 ├── Taxonomy/
 │   ├── sourmash/
 │   ├── GTDB-Tk/         (--bin_classifier gtdbtk)
@@ -489,14 +488,16 @@ Typically, you would use `tiara_summary.tsv` as the primary file to see which bi
 
 </details>
 
-##### Mapping contigs against metagenome sequences
-Currently, the pipeline uses [bwa-mem2](https://github.com/bwa-mem2/bwa-mem2) to align trimmed reads against assembled contigs in order to calculate sequencing depth per contig and sample for downstream binning steps.
+##### Mapping reads against the assemblies
+The trimmed, host-removed reads of each sample are mapped **once** to its assembly with [Bowtie2](https://github.com/BenLangmead/bowtie2) (default) or [BWA-MEM2](https://github.com/bwa-mem2/bwa-mem2) (`--binprepare_mappertool bwamem2`). The same sorted BAM is used for the contig coverage above and for the binning depths below, so the BAM files are written only once.
 
 <details markdown="1">
 <summary>Output files</summary>
 
-- `ContigsAnalysis/mapped_reads/`
-  - `[assembler]-[sample_id].bam`: Output BAM file containing read alignments.
+- `Binning/mapping/sorted_bam/[assembler]/[sample_id]/` (`--save_assembly_mapped_reads`, default `true`)
+  - `[assembler]-[sample_id].sorted.bam`: reads mapped to the assembly, sorted by position.
+  - `[assembler]-[sample_id].sorted.bam.bai`: BAM index.
+- `Binning/mapping/bowtie2/log/[assembler]/[sample_id]/*.log`: Bowtie2 mapping logs (also in the MultiQC report).
 
 </details>
 

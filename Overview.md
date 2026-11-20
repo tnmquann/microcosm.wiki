@@ -42,7 +42,7 @@ The workflow consists of nine major stages:
      - Contigs taxonomy via [`skani`](https://github.com/bluenote-1577/skani)
      - Sequence metrics (length, GC) with [`seqkit`](https://github.com/shenwei356/seqkit)
      - Coverage calculation using [`samtools`](https://github.com/samtools/samtools)
-   - Mapping contigs against metagenome sequences with [`bowtie2`](https://github.com/BenLangmead/bowtie2) or [`bwa-mem2`](https://github.com/bwa-mem2/bwa-mem2)
+   - Read mapping to the assemblies with [`bowtie2`](https://github.com/BenLangmead/bowtie2) (default) or [`bwa-mem2`](https://github.com/bwa-mem2/bwa-mem2) (`--binprepare_mappertool`), done **once**: the same BAM gives contig coverage and binning depths
 
 4. **Assembly Binning & Refinement**
    - Initial binning with [`SemiBin2`](https://github.com/BigDataBiology/SemiBin), [`MaxBin2`](https://kbase.us/applist/apps/kb_maxbin/run_maxbin2/release), [`MetaBAT2`](https://pmc.ncbi.nlm.nih.gov/articles/PMC6662567/), [`COMEBin`](https://github.com/ziyewang/COMEBin), [`VAMB`](https://github.com/RasmussenLab/vamb), or [`CONCOCT`](https://github.com/BinPro/CONCOCT)

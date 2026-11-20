@@ -152,10 +152,10 @@ Options controlling assembly workflows and read mapping.
 | `spades_options` | &bull; Additional command-line options to pass to SPAdes.<br>&bull; Example: adjusting k-mers (“-k 21,33,55,77”) or adding [advanced options](https://github.com/ablab/spades#advanced-options).<br>&bull; Example usage: `--spades_options “-k 21,33,55,77”`. | `string` | `null` |
 | `megahit_fix_cpu_1` | &bull; Force MEGAHIT to use a single CPU.<br>&bull; MEGAHIT only generates reproducible results when run single-threaded.<br>&bull; Do not change the number of CPUs for the `megahit` process with a custom config file when using this parameter. | `boolean` | `false` |
 | `spades_fix_cpus` | &bull; Set a fixed number of CPUs for SPAdes when >= 0.<br>&bull; SPAdes is designed to be deterministic for a given number of threads.<br>&bull; Do not change the number of CPUs for the `spades` process with a custom config file when using this parameter. | `integer` | `-1` |
-| `skip_binning_bamabund` | Skip mapping reads to assemblies for binning. | `boolean` | `false` |
-| `binprepare_mappertool` | Mapper tool for binning preparation (`bowtie2`, `bwamem2`). | `string` | `bowtie2` |
+| `skip_binning_bamabund` | Skip binning abundance (depth) preparation. Reads are still mapped once when contig analysis runs. | `boolean` | `false` |
+| `binprepare_mappertool` | Read mapper (`bowtie2`, `bwamem2`), used **once** per assembly for both contig analysis (coverage) and binning (depths). | `string` | `bowtie2` |
 | `bowtie2_mode` | Bowtie2 alignment mode (e.g., '--very-sensitive'). | `string` | `null` |
-| `save_assembly_mapped_reads` | Save BAM and BAI files from read mapping. | `boolean` | `true` |
+| `save_assembly_mapped_reads` | Save the sorted BAM and BAI files of the read mapping (`Binning/mapping/sorted_bam/`), shared by contig analysis and binning. | `boolean` | `true` |
 
 #### Contig analysis options <a name="contig-analysis-options"></a>
 

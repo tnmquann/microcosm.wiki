@@ -19,6 +19,7 @@
 - `--postprocess_options` is now `--readbased_postprocess_options`.
 - Resource limits: the old `*_max_cpu`, `*_max_mem`, `*_max_time` parameters are gone; use `--max_cpus`, `--max_memory`, `--max_time` or `process.resourceLimits`.
 - Bacterial genome results are in `${outdir}/Bacterial_Analysis/`.
+- Reads are mapped to the assemblies once (`--binprepare_mappertool`, Bowtie2 by default): `ContigsAnalysis/mapped_reads/` is gone; the BAM files are in `Binning/mapping/sorted_bam/`.
 
 ---
 
