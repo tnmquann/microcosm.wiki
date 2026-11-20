@@ -25,12 +25,14 @@
 
 - **One MultiQC report** summarising read QC, profiles, assemblies, contigs, bins and bacterial genomes.
 
-For step-by-step installation instructions, parameter explanations, and advanced usage tutorials, please refer to the sidebar navigation:
+## Where to start
 
-- [Overview](https://github.com/tnmquann/microcosm/wiki/Overview)
-- [Installation](https://github.com/tnmquann/microcosm/wiki/Installation)
-- [Usage](https://github.com/tnmquann/microcosm/wiki/Usage)
-- [Parameters](https://github.com/tnmquann/microcosm/wiki/Parameters)
-- [Outputs](https://github.com/tnmquann/microcosm/wiki/Outputs)
-- [microcosm cookbook](https://github.com/tnmquann/microcosm/wiki/microcosm-cookbook)
-- [Roadmap](https://github.com/tnmquann/microcosm/wiki/Roadmap)
+| If you are... | Read |
+| :--- | :--- |
+| new to microcosm | [Quick start](https://github.com/tnmquann/microcosm/wiki/Quick-start), then the [Cookbook](https://github.com/tnmquann/microcosm/wiki/microcosm-cookbook) recipe for your goal |
+| setting up a server | [Installation](https://github.com/tnmquann/microcosm/wiki/Installation) (software and databases) |
+| looking for a parameter or a file | [Parameters](https://github.com/tnmquann/microcosm/wiki/Parameters), [Outputs](https://github.com/tnmquann/microcosm/wiki/Outputs) |
+| curious how it works | [Overview](https://github.com/tnmquann/microcosm/wiki/Overview) |
+| stuck or upgrading from metaflow 1.x | [Troubleshooting & FAQ](https://github.com/tnmquann/microcosm/wiki/Troubleshooting-and-FAQ) |
+
+The sidebar on the right lists every page.

@@ -1,3 +1,7 @@
+# microcosm cookbook
+
+Recipes by goal. Each one is a complete command you can copy and adapt; replace `/db/...` with your database paths.
+
 > [!IMPORTANT]
 > **Database dependencies**
 > - microcosm relies on `sourmash` and `YACHT` for robust taxonomic classification. 
@@ -6,6 +10,19 @@
 
 > [!CAUTION]
 > **Compatibility Warning** - To ensure seamless integration, your `sourmash` and `YACHT` databases must be generated using identical parameters: **database type** (e.g., GTDB), **k-mer size**, and **scaled value**. Mismatched parameters will cause pipeline failures.
+
+## Contents
+
+- [Read-based analysis](#read-based-analysis)
+- [Read-based profiling with sylph](#read-based-profiling-with-sylph)
+- [Read-based post-processing (phyloseq, taxburst)](#read-based-post-processing-phyloseq-taxburst)
+- [Assembly-based analysis](#assembly-based-analysis)
+- [Bacterial genome analysis](#bacterial-genome-analysis)
+- [The MultiQC report](#the-multiqc-report)
+
+New to microcosm? Start with [Quick start](https://github.com/tnmquann/microcosm/wiki/Quick-start). Errors and odd results: [Troubleshooting & FAQ](https://github.com/tnmquann/microcosm/wiki/Troubleshooting-and-FAQ).
+
+---
 
 ## Read-based analysis
 
@@ -54,6 +71,47 @@ nextflow run main.nf \
 
 ---
 
+## Read-based profiling with sylph
+
+sylph can replace or complement sourmash + YACHT (`--readbased_taxotools sylph` or `microcosm,sylph`):
+
+```bash
+nextflow run tnmquann/microcosm -r 2.0.0 -profile singularity \
+    --input samples.csv --outdir results_sylph --enable_readbase \
+    --readbased_taxotools sylph \
+    --sylph_database /path/to/gtdb-r226-c200-dbv2.syl2db \
+    --enable_sylphtax --sylph_taxonomy /path/to/gtdb_r226_metadata.tsv.gz \
+    --readbased_postprocess phyloseq
+```
+
+- Without `--enable_sylphtax`, you get the sylph profiles (`Readbased_Analysis/sylph/profile/`) and a MultiQC section per reference genome.
+- `--sylph_datatype sequence_abundance` reports estimated read counts instead of taxonomic abundance.
+- `--enable_rgi_bwt` also works with sylph alone.
+
+---
+
+## Read-based post-processing (phyloseq, taxburst)
+
+```bash
+nextflow run tnmquann/microcosm -r 2.0.0 -profile singularity \
+    --input samples.csv --outdir project_A --enable_readbase \
+    --sourmash_database /path/to/db.rocksdb --yacht_database /path/to/yacht.json \
+    --readbased_postprocess all \
+    --readbased_postprocess_options "--min_coverage 0.1 --remove_unclassified"
+```
+
+`all` writes `project_A.processed_microcosm.csv`, the phyloseq tables and the taxburst tables below `Readbased_Analysis/Post_processing/` (plus RGI bwt tables with `--enable_rgi_bwt`). In R:
+
+```r
+library(phyloseq)
+otu <- read.csv("project_A_phyloseq/otu_table.csv", row.names = 1, check.names = FALSE)
+tax <- read.csv("project_A_phyloseq/tax_table.csv", row.names = 1)
+meta <- read.csv("project_A_phyloseq/sample_data.csv", row.names = 1)
+ps <- phyloseq(otu_table(as.matrix(otu), taxa_are_rows = TRUE), tax_table(as.matrix(tax)), sample_data(meta))
+```
+
+---
+
 ## Assembly-based analysis
 
 For assembly-based workflows, ensure your `sourmash` database is prepared.
@@ -85,45 +143,6 @@ nextflow run main.nf \
 > [!TIP]
 > **Bin classification with GTDB-Tk**
 > To classify bins with GTDB-Tk instead of sourmash, add `--bin_classifier gtdbtk --gtdbtk_db /path/to/gtdbtk/release226` (extracted GTDB-Tk reference data; GTDB-Tk needs about 64-128 GB of memory). To turn bin classification off, add `--skip_bin_classification`.
-
----
-
-## Read-based profiling with sylph
-
-sylph can replace or complement sourmash + YACHT (`--readbased_taxotools sylph` or `microcosm,sylph`):
-
-```bash
-nextflow run tnmquann/microcosm -r 2.0.0 -profile singularity \
-    --input samples.csv --outdir results_sylph --enable_readbase \
-    --readbased_taxotools sylph \
-    --sylph_database /path/to/gtdb-r226-c200-dbv2.syl2db \
-    --enable_sylphtax --sylph_taxonomy /path/to/gtdb_r226_metadata.tsv.gz \
-    --readbased_postprocess phyloseq
-```
-
-- Without `--enable_sylphtax`, you get the sylph profiles (`Readbased_Analysis/sylph/profile/`) and a MultiQC section per reference genome.
-- `--sylph_datatype sequence_abundance` reports estimated read counts instead of taxonomic abundance.
-- `--enable_rgi_bwt` also works with sylph alone.
-
-## Read-based post-processing (phyloseq, taxburst)
-
-```bash
-nextflow run tnmquann/microcosm -r 2.0.0 -profile singularity \
-    --input samples.csv --outdir project_A --enable_readbase \
-    --sourmash_database /path/to/db.rocksdb --yacht_database /path/to/yacht.json \
-    --readbased_postprocess all \
-    --readbased_postprocess_options "--min_coverage 0.1 --remove_unclassified"
-```
-
-`all` writes `project_A.processed_microcosm.csv`, the phyloseq tables and the taxburst tables below `Readbased_Analysis/Post_processing/` (plus RGI bwt tables with `--enable_rgi_bwt`). In R:
-
-```r
-library(phyloseq)
-otu <- read.csv("project_A_phyloseq/otu_table.csv", row.names = 1, check.names = FALSE)
-tax <- read.csv("project_A_phyloseq/tax_table.csv", row.names = 1)
-meta <- read.csv("project_A_phyloseq/sample_data.csv", row.names = 1)
-ps <- phyloseq(otu_table(as.matrix(otu), taxa_are_rows = TRUE), tax_table(as.matrix(tax)), sample_data(meta))
-```
 
 ---
 
@@ -180,82 +199,3 @@ Check `Bacterial_Analysis/routing/`:
 ## The MultiQC report
 
 Open `MultiQC/<prefix>_multiqc_report.html`. Use `--multiqc_replace_names` / `--multiqc_sample_names` (TSV files) to rename samples, `--multiqc_extra_config` to change the report, and `--skip_multiqc` to turn it off.
-
----
-
-## Upgrading from metaflow 1.x
-
-- Use Nextflow ≥ 26.04.
-- Custom configs selecting `METAFLOW:...` processes must use `MICROCOSM:...`.
-- `<prefix>.processed_metaflow.csv` is now `<prefix>.processed_microcosm.csv`.
-- `--postprocess_options` is now `--readbased_postprocess_options`.
-- Resource limits: the old `*_max_cpu`, `*_max_mem`, `*_max_time` parameters are gone; use `--max_cpus`, `--max_memory`, `--max_time` or `process.resourceLimits`.
-- Bacterial genome results are in `${outdir}/Bacterial_Analysis/`.
-
----
-
-## Troubleshooting & FAQ
-
-### Why is the proportion of unclassified reads so high?
-
-> [!NOTE]
-> **Understanding Unclassified Reads**
-> A high unclassified proportion (>50%) represents the estimated DNA mass in your sample that `sourmash gather` could not match to any reference genome.
->
-> Accurate relative abundance estimation relies on the reference database having near-perfect coverage of the strains in your sample. In metagenomics, this is often theoretically ideal but practically difficult to achieve.
-
-**Common causes:**
-
-1.  **Unweighted results:**
-    *   *Issue:* Calculating k-mer proportions based only on presence/absence.
-    *   *Impact:* Sequencing errors generate unique k-mers that don't match references, inflating the unclassified count.
-
-2.  **Weighted results issues:**
-    *   **Strain-level bias:** If your sample contains a specific strain absent from the database (or only a distant relative is present), its DNA mass cannot be accurately assigned.
-    *   **Low ANI (Average Nucleotide Identity):** Low genetic similarity between sample and reference reduces k-mer matches, underestimating the identified DNA mass (`bp_match`).
-    *   **High scaled parameter ($\sigma$):** A large scaled value (e.g., 10,000) undersamples the data. Rare organisms may be missed entirely, or their abundance estimated unreliably.
-    *   **Inappropriate k-mer size:** A very large $k$ (e.g., 51) makes the search highly specific but "brittle." Minor evolutionary divergences prevent k-mers from matching, reducing sensitivity.
-
-3.  **Assembler limitations:**
-    *   Low-abundance organisms may not be fully recovered during assembly.
-    *   Assemblers often collapse strain variants into a single consensus, losing specific variation data.
-
-### Error: Incompatible sourmash/YACHT database versions
-
-If the pipeline fails due to database incompatibility, verify that your `sourmash` and `YACHT` files share the exact same attributes:
-*   **Database Type:** (e.g., GTDB, RefSeq)
-*   **k-mer Size:** (e.g., 31, 51)
-*   **Scaled Value:** (e.g., 1000, 2000)
-
-*Solution:* You must regenerate the databases with matching parameters or download compatible pre-computed versions.
-
-### How is Relative Abundance calculated?
-
-In the read-based sub-workflow, relative abundance is computed in `${projectDir}/bin/py_scripts/read_based/process_sourmash_results.py` using the formula:
-
-$$ \boxed{\text{relative\\_abundance} = \left(\frac{\text{unique\\_intersect\\_bp}}{\text{scaled}} \times \text{median\\_abund}\right) \times \frac{1}{\text{total\\_weighted\\_hashes}}} $$
-
-<details markdown="1">
-<summary><strong>Why use <code>median_abund</code> instead of <code>mean_abund</code>?</strong></summary>
-
-We use `median_abund` because it is robust against outliers. In complex metagenomes, coverage depth can vary wildly across a genome due to sequencing bias or conserved regions. The median provides a more stable representation of the "typical" abundance of a species than the mean.
-
-</details>
-
-### `Max. contig ID length` error when annotating MAGs with Prokka
-[This issue](https://github.com/tseemann/prokka/issues/76) typically shows up when Prokka is given assemblies with very long contig identifiers, which is common for MAGs produced by metaSPAdes.
-* Option 1 (recommended): Add `--annotation_prokka_retaincontigheaders` so Prokka keeps the original contig names instead of trying to rewrite them. This is the safest fix and works well in most pipelines.
-* Option 2 (generally not preferred): Switch the assembler from metaSPAdes to MEGAHIT. metaSPAdes tends to generate extremely long contig IDs, which is what usually triggers this error.
-* Option 3: Use Bakta for annotation (`--bin_annotation_tool bakta`), or skip the bin annotation step entirely with `--skip_bin_annotation` and run annotation manually later if you need more con
-
-### Reporting other issues
-
-If you encounter an error not covered here, please reach out via the GitHub repository issues page or contact us at `quantnm@oucru.org` or `minhquan.tdn.ct1619@gmail.com`. To help us debug effectively, please include:
-
-*   **Versions:** microcosm and Nextflow versions (`pipeline_info/microcosm_software_versions.yml` lists all tool versions).
-*   **Environment:** Operating System (OS).
-*   **Error Log:** The complete error message from the terminal and any relevant `.log` files.
-*   **Context:** The exact command run (including parameters) and steps taken prior to failure.
-*   **Data:** A description of the input data (or a sample file, if shareable).
-
-We are committed to resolving your issues promptly!
