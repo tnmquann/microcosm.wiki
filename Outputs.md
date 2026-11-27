@@ -306,13 +306,20 @@ With `--readbased_postprocess all|phyloseq|taxburst|rgi_bwt`, the sourmash + YAC
 <summary>Output files</summary>
 
 - `Readbased_Analysis/Post_processing/` (batch mode)
-  - `[prefix]_default/[prefix].processed_microcosm.csv`: one standard table (taxonomy per rank, relative abundance per sample); written by `default` and `all`.
-  - `[prefix]_phyloseq/{otu_table,tax_table,sample_data}.csv`: tables for [`phyloseq`](https://joey711.github.io/phyloseq/) (`otu_table()`, `tax_table()`, `sample_data()`).
+  - `[prefix]_default/[prefix].processed_microcosm.csv`: one standard table (one row per sample and genome, plus a synthetic `unclassified` row per sample); written by `default` and `all`. Abundance columns:
+    - `f_weighted_at_rank`: share of the reads (sequence abundance), including `unclassified`.
+    - `f_taxonomic_at_rank`: share of the classified genomes (taxonomic abundance) = (`f_weighted_at_rank` / `match_genome_bp`), renormalised per sample; empty for `unclassified`.
+    - `match_genome_bp`: genome size estimated by sourmash (`unique_intersect_bp` / `f_match`).
+    - `n_unique_kmers`: k-mer pseudo-counts behind `f_weighted_at_rank`.
+  - `[prefix]_phyloseq/{otu_table,tax_table,sample_data}.csv`: tables for [`phyloseq`](https://joey711.github.io/phyloseq/) (`otu_table()`, `tax_table()`, `sample_data()`). `otu_table.csv` holds `n_unique_kmers` (`--microcosm_datatype sequence_abundance`, default) or `f_taxonomic_at_rank` without the `unclassified` row (`--microcosm_datatype taxonomic_abundance`).
   - `[prefix]_taxburst/*.taxburst.csv`, `*.taxburst.split.csv`: input tables for `taxburst` charts, merged and per sample.
   - `[prefix]_rgi_bwt/`: RGI bwt gene tables collected over the samples (needs `--enable_rgi_bwt`).
 - `Readbased_Analysis/Post_processing/[sample_id]/{default,phyloseq,taxburst,rgi_bwt}/` (single-sketch mode, `--enable_singlesketch`), plus the all-sample aggregates.
 
 </details>
+
+> [!NOTE]
+> `taxonomic_abundance` / `f_taxonomic_at_rank` is the share of classified genomes only. Unclassified reads have no genome size, so there is no unclassified row/value in this result (empty in the processed CSV, absent from the phyloseq `otu_table.csv`), and values sum to 100% of the classified part. Use `sequence_abundance` / `f_weighted_at_rank` to see the unclassified fraction. `f_taxonomic_at_rank` is a proportion, not a count: the `taxonomic_abundance` phyloseq table is not suitable for count-based differential abundance tools (DESeq2, ANCOM-BC2, ALDEx2); use `sequence_abundance` (k-mer pseudo-counts) for those.
 
 ### sylph read-based profiling
 
