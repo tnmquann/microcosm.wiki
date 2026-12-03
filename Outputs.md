@@ -257,7 +257,7 @@ Currently, the pipeline does not automatically download the sourmash database. U
 #### YACHT
 [YACHT](https://github.com/KoslickiLab/YACHT) is a mathematically rigorous hypothesis test for the presence or absence of organisms in a metagenomic sample, based on average nucleotide identity (ANI).
 
-Currently, the pipeline does not automatically download the YACHT database. Users must obtain pre-built databases or build their own following the instructions [here](https://github.com/tnmquann/microcosm/wiki/Installation#3-yacht), and provide the `--yacht_database` and `--yacht_ksize` parameters corresponding to the database path and its k-mer length. For this sub-workflow to function, users must ensure the YACHT and sourmash reference databases are identical (same k-mer length and reference genomes).
+Currently, the pipeline does not automatically download the YACHT database. Users must obtain pre-built databases or build their own following the instructions [here](https://github.com/tnmquann/microcosm/wiki/Installation#3-yacht), and provide the `--yacht_database` and `--yacht_ksize` parameters corresponding to the database path and its k-mer length. The YACHT and sourmash databases must use the same k-mer length and scaled value, and should hold the same genomes (build the gather database from the genomes kept in the YACHT database); otherwise see [YACHT representatives](#yacht-representatives).
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -267,10 +267,31 @@ Currently, the pipeline does not automatically download the YACHT database. User
   - `yacht_results/temp_yacht_results/csv/[sample_id]_min_coverage[min_coveragevalue].csv`: Result from `[sample_id]_yacht.xlsx` split by `[min_coveragevalue]` defined in the `--min_coverage_list` parameter of the YACHT module.
   - `yacht_results/temp_yacht_results/yacht_mergedresults.{xlsx,csv}`: Merged YACHT results by `[sample_id]`.
   - `yacht_results/temp_yacht_results/yacht_merged_processed.csv`: Merged YACHT results by `[sample_id]` and `[min_coveragevalue]`.
-  - `final_results/merged_sourmash_yacht.{xlsx,csv}`: Raw merged results from sourmash and YACHT.
+  - `final_results/merged_sourmash_yacht.{xlsx,csv}`: Raw merged results from sourmash and YACHT, with the audit columns `yacht_match`, `yacht_representative`, `yacht_representative_ani`.
   - `final_results/merged_sourmash_yacht_removeuncl_mincoverage[coveragevalue].{xlsx,csv}`: Merged results from sourmash and YACHT, processed with thresholds `--remove_unclassified --min_coverage 0.05` in the `PROCESS_READBASED_RESULTS` module.
 
 </details>
+
+#### YACHT representatives
+
+YACHT trains on a dereplicated copy of its database (one genome per group closer than the `ani_thresh` chosen at
+`yacht train`), while the sourmash gather database is often the full genome set, so gather can pick a genome YACHT never
+saw. Before 2.0.1 such a genome had no YACHT decision, was dropped by `--min_coverage`, and its reads were reported as
+unclassified. Since 2.0.1 it is compared with every genome YACHT reported for the same sample (max containment ANI of the
+sketches in `<intermediate_files_dir>/signatures/`). Candidates at ANI ≥ the database's `ani_thresh` (read from the
+`--yacht_database` JSON) cannot be told apart by YACHT; the one YACHT called at the highest `min_coverage` (then highest
+ANI) is the **representative**, and its YACHT decision is copied onto the gather row. The gather genome keeps its own
+name, lineage and abundance.
+
+| Column | Meaning |
+|:---|:---|
+| `yacht_match` | `exact` (same genome in YACHT), `representative` (decision from a YACHT genome at ANI ≥ `ani_thresh`), `none` (no YACHT decision: dropped by `--min_coverage`); empty on YACHT-only and unclassified rows |
+| `yacht_representative` | name of the representative YACHT genome |
+| `yacht_representative_ani` | max containment ANI between the two |
+
+The task log has one line per sample with the share of gather weight per class (WARNING above 5 % `none`). Advanced:
+`--representative_min_ani <value>` through `ext.py_args_script4` (batch) / `ext.py_args` (single-sketch) in a custom
+config overrides the threshold; keeping the database's `ani_thresh` avoids false positives.
 
 ### Antimicrobial resistance genes (ARGs) read-based analysis
 

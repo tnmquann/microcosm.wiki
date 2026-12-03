@@ -399,7 +399,7 @@ Typing and AMR profiling of bacterial genomes: the `d__Bacteria` bins of an asse
 
 | Parameter | Description | Type | Default |
 | :--- | :--- | :--- | :--- |
-| `skip_multiqc` | Skip the final MultiQC report (${outdir}/MultiQC).<br>&bull; Sections: microcosm top taxa (tab per rank; needs --readbased_postprocess all), sylph-tax (--enable_sylphtax), bacterial genome overview, FastQC/fastp, bin QC (CheckM2, CheckM, BUSCO, QUAST), Prokka, run summary and software versions. Styled by assets/multiqc_config.yml and assets/microcosm_logo.png. | `boolean` | `false` |
+| `skip_multiqc` | Skip the final MultiQC report (${outdir}/MultiQC).<br>&bull; Sections: microcosm top taxa (tab per rank; needs --readbased_postprocess all; follows --microcosm_datatype), sylph profile and sylph-tax top taxa (tab per rank; --enable_sylphtax; follow --sylph_datatype), bacterial genome overview, FastQC/fastp, bin QC (CheckM2, CheckM, BUSCO, QUAST), Prokka, run summary and software versions. Styled by assets/multiqc_config.yml and assets/microcosm_logo.png. | `boolean` | `false` |
 | `multiqc_config` | Custom MultiQC config file. | `string` | `null` |
 | `multiqc_extra_config` | Additional MultiQC config file. | `string` | `null` |
 | `multiqc_logo` | Logo for the MultiQC report. | `string` | `null` |

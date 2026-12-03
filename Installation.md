@@ -172,6 +172,12 @@ Below are step-by-step guides for manual setup of each supported database. Follo
     yacht train --ref_file xyz.zip --ksize ${ksize} --num_threads ${threads} --ani_thresh 0.995 --prefix 'xyz_ani_thresh_0.995' --outdir ./
     ```
     > **Note:** ANI threshold 0.995 recommended ([reference](https://doi.org/10.1093/bioinformatics/btae047)).
+
+    > **Same genomes for sourmash and YACHT.** `yacht train` keeps one genome per group closer than `--ani_thresh`.
+    > Build the sourmash gather database from the genomes kept in the YACHT database (same `ksize` and `scaled`). With a
+    > larger gather database (e.g. all GTDB genomes), gather picks genomes YACHT removed; since 2.0.1 microcosm maps them
+    > to their YACHT representative at ANI ≥ the database's `ani_thresh`, using `intermediate_files_dir/signatures/`, so
+    > keep that folder readable from the pipeline (see [YACHT representatives](https://github.com/tnmquann/microcosm/wiki/Outputs#yacht-representatives)).
     - After download/train, edit the JSON config in the trained folder to update paths:
       ```json
       {
