@@ -9,7 +9,7 @@
 <a href="https://github.com/tnmquann/microcosm/wiki/microcosm-cookbook"><b>Cookbook</b></a> ·
 <a href="https://github.com/tnmquann/microcosm/wiki/Parameters"><b>Parameters</b></a> ·
 <a href="https://github.com/tnmquann/microcosm/wiki/Outputs"><b>Outputs</b></a> ·
-<a href="https://github.com/tnmquann/microcosm/releases/tag/2.0.1"><b>Release 2.0.1</b></a>
+<a href="https://github.com/tnmquann/microcosm/releases/tag/2.0.2"><b>Release 2.0.2</b></a>
 </p>
 
 </div>
@@ -19,7 +19,7 @@
 **microcosm** (formerly **metaflow**) is a modular [Nextflow](https://www.nextflow.io/) pipeline for Illumina short-read shotgun metagenomes. It gives fast answers from the reads, recovers genomes from the assemblies, types the bacteria it finds and summarises everything in one report. It is made for molecular epidemiology (outbreaks, surveillance), is usable without a strong computing background, and runs on modest hardware.
 
 > [!NOTE]
-> **microcosm 2.0.1** (patch of 2.0.0, the first release under the new name) needs **Nextflow ≥ 26.04**. Coming from metaflow 1.x? See [Upgrading](https://github.com/tnmquann/microcosm/wiki/Troubleshooting-and-FAQ#upgrading-from-metaflow-1x).
+> **microcosm 2.0.2** (binning patch of 2.0.0, the first release under the new name) needs **Nextflow ≥ 26.04**. Coming from metaflow 1.x? See [Upgrading](https://github.com/tnmquann/microcosm/wiki/Troubleshooting-and-FAQ#upgrading-from-metaflow-1x).
 
 <table>
 <tr>

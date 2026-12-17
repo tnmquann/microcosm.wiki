@@ -153,6 +153,7 @@ Options controlling assembly workflows and read mapping.
 | `spades_options` | &bull; Additional command-line options to pass to SPAdes.<br>&bull; Example: adjusting k-mers (“-k 21,33,55,77”) or adding [advanced options](https://github.com/ablab/spades#advanced-options).<br>&bull; Example usage: `--spades_options “-k 21,33,55,77”`. | `string` | `null` |
 | `megahit_fix_cpu_1` | &bull; Force MEGAHIT to use a single CPU.<br>&bull; MEGAHIT only generates reproducible results when run single-threaded.<br>&bull; Do not change the number of CPUs for the `megahit` process with a custom config file when using this parameter. | `boolean` | `false` |
 | `spades_fix_cpus` | &bull; Set a fixed number of CPUs for SPAdes when >= 0.<br>&bull; SPAdes is designed to be deterministic for a given number of threads.<br>&bull; Do not change the number of CPUs for the `spades` process with a custom config file when using this parameter. | `integer` | `-1` |
+| `save_spades_graph` | SPAdes: also publish the simplified assembly graph and the contig/scaffold paths. Since 2.0.2. | `boolean` | `true` |
 | `skip_binning_bamabund` | Skip binning abundance (depth) preparation. Reads are still mapped once when contig analysis runs. | `boolean` | `false` |
 | `binprepare_mappertool` | Read mapper (`bowtie2`, `bwamem2`), used **once** per assembly for both contig analysis (coverage) and binning (depths). | `string` | `bowtie2` |
 | `bowtie2_mode` | Bowtie2 alignment mode (e.g., '--very-sensitive'). | `string` | `null` |
@@ -220,6 +221,12 @@ Options for metagenomic binning, refinement, and post-processing.
 | `skip_maxbin2` | Skip MaxBin2 binning. | `boolean` | `false` |
 | `skip_comebin` | Skip COMEBin binning. | `boolean` | `false` |
 | `skip_semibin` | Skip SemiBin2 binning. | `boolean` | `false` |
+| `comebin_seed_fallback` | COMEBin: seed with the two longest contigs when the marker gene seed step finds no seeds (sample dominated by one genome). Since 2.0.2. | `boolean` | `true` |
+| `comebin_save_embeddings` | COMEBin: publish the contig embeddings (`embeddings.npy`, `covembeddings.npy`, `embedding_ids.txt`). Since 2.0.2. | `boolean` | `false` |
+| `vamb_minfasta` | VAMB: minimum bin size (bp) written as a FASTA bin (`--minfasta`). Since 2.0.2. | `integer` | `200000` |
+| `concoct_chunksize` | CONCOCT: length of the pieces contigs are cut into before binning (`cut_up_fasta.py -c`). Since 2.0.2. | `integer` | `10000` |
+| `concoct_overlap` | CONCOCT: overlap between consecutive pieces (`cut_up_fasta.py -o`); must be smaller than `concoct_chunksize`. Since 2.0.2. | `integer` | `0` |
+| `concoct_merge_last` | CONCOCT: merge the last, shorter piece of each contig into the previous one (`cut_up_fasta.py --merge_last`). Since 2.0.2. | `boolean` | `true` |
 | `metabat_rng_seed` | Random seed for MetaBAT2.<br>&bull; MetaBAT2 is run by default with a fixed seed within this pipeline, thus producing reproducible results.<br>&bull; Set the parameter to 0 to use a random seed. | `integer` | `1` |
 | `semibin_environment` | Pre-trained model for SemiBin2 for single sample assemblies.<br>&bull; See the list of pre-trained models [here](https://github.com/BigDataBiology/SemiBin/tree/v2.2.1#:~:text=The%20following%20environments%20are%20supported%3A). | `string` | `human_gut` |
 | **Refinement/Ensemble binners** | | | |
@@ -258,7 +265,7 @@ Options for assessing bin quality.
 | `save_checkm2_data` | Save downloaded CheckM2 database. | `boolean` | `false` |
 | **GUNC** | | | |
 | `run_gunc` | Run GUNC chimera detection. | `boolean` | `false` |
-| `gunc_database_type` | GUNC database type (`progenomes`, `gtdb`). | `string` | `progenomes` |
+| `gunc_database_type` | GUNC database to download when `--gunc_db` is not set (`progenomes_2.1`, `progenomes_3`, `gtdb_95`, `gtdb_214`).<br>&bull; The pre-2.0.2 values `progenomes` and `gtdb` become `progenomes_2.1` and `gtdb_95`, with a warning. | `string` | `progenomes_2.1` |
 | `gunc_db` | Path to GUNC database.<br>&bull; Defaults to automatic download if this parameter is not provided. | `string` | `null` |
 | `gunc_save_db` | Save downloaded GUNC database. | `boolean` | `false` |
 
