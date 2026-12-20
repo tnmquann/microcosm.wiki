@@ -510,11 +510,11 @@ Tiara is a contig classifier that identifies the domain (prokarya, eukarya) of c
 - `Taxonomy/Tiara/`
   - `[assembler]-[sample_id].tiara.txt` - Tiara output classifications (with probabilities) for all contigs within the specified sample/group assembly
   - `log_[assembler]-[sample_id].txt` - log file detailing the parameters used by the Tiara model for contig classification.
-- `Binning/Tiara/tiara_summary.tsv` - Summary of Tiara domain classification for all bins.
+- `Binning/Tiara/tiara_summary.tsv` - Summary of Tiara domain classification for all bins (raw and refined bins, following `--postbinning_input`).
 
 </details>
 
-Typically, you would use `tiara_summary.tsv` as the primary file to see which bins or unbins have been classified to which domains at a glance, whereas the files in `Taxonomy/Tiara` provide classifications for each contig.
+Typically, you would use `tiara_summary.tsv` as the primary file to see which bins or unbins have been classified to which domains at a glance, whereas the files in `Taxonomy/Tiara` provide classifications for each contig. The domain is a label: bins of every domain go on to bin QC, annotation and classification.
 
 #### Contigs evaluations
 
@@ -701,7 +701,7 @@ Note that SemiBin2 does not output what it considers 'unbinned' contigs, therefo
 <summary>Output files</summary>
 
 - `Binning/VAMB/`
-  - `bins/[assembler]-[binner]-[sample_id]/bins/[assembler]-[binner]-[sample_id].*.fna.gz`: Genome bins retrieved from input assembly.
+  - `bins/[assembler]-[binner]-[sample_id]/bins/[assembler]-[binner]-[sample_id].*.fa.gz`: Genome bins retrieved from input assembly (`.fna.gz` in 2.0.1 and in the first 2.0.2).
   - `stats/[assembler]-[binner]-[sample_id]/vae_clusters_metadata.tsv`: TSV describing the metadata of the output bin clusters.
   - `stats/[assembler]-[binner]-[sample_id]/vae_clusters_split.tsv`: TSV defining the output bin clusters if binsplitting enabled.
   - `stats/[assembler]-[binner]-[sample_id]/vae_clusters_unsplit.tsv`: TSV defining the output bin clusters without binsplitting.
