@@ -21,7 +21,7 @@
 > [!NOTE]
 > **microcosm 2.0.2** (binning patch of 2.0.0, the first release under the new name) needs **Nextflow ≥ 26.04**. Coming from metaflow 1.x? See [Upgrading](https://github.com/tnmquann/microcosm/wiki/Troubleshooting-and-FAQ#upgrading-from-metaflow-1x).
 >
-> Release 2.0.2 was published again on 2026-12-20 under the same version number, with fixes for bins that were lost or mislabelled after binning. If you ran 2.0.2 before that day, run `nextflow pull tnmquann/microcosm -r 2.0.2` once.
+> Release 2.0.2 was published again on 2026-12-20 under the same version number, with fixes for bins that were lost or mislabelled after binning. If you ran 2.0.2 before that day, run `nextflow drop tnmquann/microcosm && nextflow pull tnmquann/microcosm -r 2.0.2` once.
 
 <table>
 <tr>
